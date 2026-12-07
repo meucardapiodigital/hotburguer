@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hot Burguer Dogueria · Cardápio Digital</title>
 <meta name="description" content="Cardápio digital do Hot Burguer Dogueria: hot dogs, hots de carne e de frango, Big Hots e bebidas. Peça no delivery, para retirar ou na mesa pelo QR Code.">
-<meta name="theme-color" content="#d7262c">
+<meta name="theme-color" content="#0b0706">
+<script>/* o cardápio SEMPRE abre no tema preto "hot"; o botão ao lado de "Aberto agora" troca para o claro (não fica salvo) */document.documentElement.classList.add("hot");</script>
 <link rel="icon" href="icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -488,6 +489,88 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--rd) 50%)
 #kombi .fum{position:absolute;left:-6px;bottom:10px;width:10px;height:10px;border-radius:50%;background:rgba(120,110,100,.45);animation:fum .4s linear infinite}
 @keyframes fum{from{transform:translate(0,0) scale(.6);opacity:.8}to{transform:translate(-26px,-10px) scale(1.6);opacity:0}}
 
+/* =====================================================================
+   TEMA PRETO "HOT" (padrão): fundo preto, detalhes vermelhos e fogo.
+   Tudo aqui vale só com <html class="hot">; sem a classe fica o tema claro.
+   ===================================================================== */
+:root{--flame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23ff2a12'/%3E%3Cstop offset='.55' stop-color='%23ff7a12'/%3E%3Cstop offset='1' stop-color='%23ffd23a' stop-opacity='.2'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23ffb21a'/%3E%3Cstop offset='1' stop-color='%23fff3a0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M20 34C7 34 3 24 9 14c1 5 4 7 6 7-2-8 2-15 8-21 0 7 4 10 7 15 2-2 2-5 2-7 5 6 7 12 5 18-2 5-7 8-17 8z' fill='url(%23a)'/%3E%3Cpath d='M20 34c-6 0-8-4-6-9 1 2 3 3 4 3-1-4 1-8 4-11 0 4 3 6 4 9 1-1 1-2 1-3 2 3 3 6 2 8-1 2-4 3-9 3z' fill='url(%23b)'/%3E%3C/svg%3E")}
+html.hot{--bg:#0b0706;--cream:#fff3e6;--muted:#c9a991;--ink:#fff3e6;--cr:#140c0a;--line:rgba(255,80,30,.3);--rd:#e3261f;--card:#1a100e;--card2:#231512}
+html.hot body{background:#0b0706;color:var(--ink)}
+html.hot body::before{background:
+  radial-gradient(90% 38% at 50% 0%,rgba(255,90,20,.32),transparent 70%),
+  radial-gradient(70% 30% at 50% 100%,rgba(215,38,44,.22),transparent 70%),
+  radial-gradient(circle at 1px 1px,rgba(255,110,40,.09) 1.2px,transparent 1.6px) 0 0/22px 22px,
+  linear-gradient(#120807,#070404)}
+html.hot #embers{display:block}
+/* abertura */
+html.hot #intro{background:radial-gradient(70% 55% at 50% 42%,#3a1208 0%,#140807 62%,#060303 100%)}
+html.hot #intro::before{background:linear-gradient(#000,transparent);height:60px}
+html.hot #intro::after{height:90px;background:var(--flame) repeat-x bottom/46px 90px;animation:flm .8s ease-in-out infinite alternate;transform-origin:bottom;filter:drop-shadow(0 0 14px rgba(255,90,20,.9))}
+html.hot #intro .sub{color:#ffb21a;text-shadow:0 0 14px rgba(255,90,20,.9),0 2px 0 #000}
+html.hot #intro .tap{color:#c9a991}
+/* logo: auréola de fogo */
+html.hot .rlogo .sun{background:repeating-conic-gradient(from 0deg,rgba(255,120,20,.55) 0 9deg,rgba(215,38,44,0) 9deg 22.5deg)}
+html.hot .rlogo img{filter:drop-shadow(0 0 22px rgba(255,80,20,.55)) drop-shadow(0 12px 16px rgba(0,0,0,.6))}
+html.hot .rlogo .k{animation:cap 5s ease-in-out infinite,glw 2.4s ease-in-out infinite alternate}
+@keyframes glw{to{filter:drop-shadow(0 0 18px rgba(255,140,30,.55))}}
+/* topo */
+html.hot .addr{color:var(--ink)}
+html.hot .pill{background:var(--card);border-color:rgba(255,90,30,.35);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+html.hot .notice{background:var(--card);border-color:rgba(255,90,30,.55);color:var(--ink)}
+html.hot .notice b{color:#ff6a3a}
+html.hot .mesaQ{background:#000;box-shadow:0 0 0 1.5px rgba(255,70,30,.6),0 10px 26px rgba(255,60,20,.18)}
+html.hot .ribbon{box-shadow:0 6px 0 #7d0f0b,0 0 26px rgba(255,60,20,.55)}
+/* faixa de chamas no lugar do quadriculado */
+html.hot .check{position:relative;height:40px;margin:10px -18px 0;background:var(--flame) repeat-x bottom/40px 40px;animation:flm .9s ease-in-out infinite alternate;transform-origin:bottom;filter:drop-shadow(0 0 10px rgba(255,90,20,.85))}
+html.hot .check::after{content:"";position:absolute;inset:0;background:var(--flame) repeat-x 20px bottom/40px 30px;opacity:.9;animation:flm 1.1s .3s ease-in-out infinite alternate-reverse;transform-origin:bottom}
+@keyframes flm{from{transform:scaleY(.82) skewX(-2deg)}to{transform:scaleY(1.08) skewX(2deg)}}
+/* navegação */
+html.hot nav.cats{background:rgba(11,7,6,.92);border-bottom-color:var(--rd);box-shadow:0 6px 18px rgba(255,60,20,.12)}
+html.hot .chip{background:var(--card);color:var(--ink);border-color:rgba(255,90,30,.3)}
+html.hot .chip.on{background:linear-gradient(#ff3a1f,#c4180f);border-color:#ff3a1f;color:#fff;box-shadow:0 3px 0 #7d0f0b,0 0 14px rgba(255,70,20,.5)}
+/* títulos */
+html.hot .sh small{background:#000;border:1px solid rgba(255,90,30,.5);color:#ffb21a}
+html.hot .sh h2{color:#ff3b2a;text-shadow:0 0 14px rgba(255,80,20,.65),3px 3px 0 #000,5px 5px 0 rgba(246,160,18,.9)}
+html.hot .sh h2::before,html.hot .sh h2::after{content:"🔥";font-size:.5em}
+html.hot .sh.in h2::before,html.hot .sh.in h2::after{animation:flm .7s ease-in-out infinite alternate;display:inline-block;transform-origin:bottom}
+/* cartões */
+html.hot .dish,html.hot .big,html.hot .cb,html.hot .mcard{background:linear-gradient(160deg,#21130f,#120a08);box-shadow:0 10px 24px rgba(0,0,0,.65),0 0 0 1px rgba(255,90,30,.18)}
+html.hot .dish{border-left-color:#ff3a1f}
+html.hot .cb{border-color:#e3261f}
+html.hot .dish::after{background:linear-gradient(110deg,transparent 40%,rgba(255,120,30,.16) 50%,transparent 60%)}
+html.hot .dish h3,html.hot .mcard h3{color:var(--ink)}
+html.hot .cb .cd{color:#f2dccb}
+html.hot .cb .cp{color:#ff5a3a}
+html.hot .dish .ph,html.hot .big .im,html.hot .cb .ad,html.hot .mcard .ph{background:#2a1714}
+html.hot .pr{background:linear-gradient(#ff3a1f,#c4180f);box-shadow:0 3px 0 #7d0f0b,0 0 12px rgba(255,60,20,.35)}
+html.hot .big .tt h3{text-shadow:0 3px 0 #b3140d,0 0 18px rgba(255,90,20,.7)}
+html.hot .foot{border-top-color:rgba(255,90,30,.35)}
+html.hot .foot .zp{color:var(--ink)}
+/* detalhe, carrinho e acompanhamento */
+html.hot .ov{background:rgba(0,0,0,.72)}
+html.hot .sheet{background:#140c0a;color:var(--ink);border-top-color:#ff3a1f;box-shadow:0 -10px 40px rgba(255,60,20,.18)}
+html.hot .sheet .hi{background:#2a1714}
+html.hot .sheet h2{color:#ff4a2f;text-shadow:2px 2px 0 #000,0 0 14px rgba(255,80,20,.6)}
+html.hot .xb{background:rgba(20,12,10,.9);color:#fff}
+html.hot .op,html.hot .ck,html.hot .cond,html.hot .fix div,html.hot .card,html.hot .mtab,html.hot .qty,html.hot .inp,html.hot .mini button{background-color:#1d1210!important;border-color:rgba(255,120,60,.25)!important;color:var(--ink)!important}
+html.hot .op.on,html.hot .ck.on,html.hot .cond.on{background-color:#e3261f!important;border-color:#ff3a1f!important;color:#fff!important}
+html.hot .blk h4 span{border-color:rgba(255,120,60,.3)}
+html.hot .blk h4 span.req{background:#2a1a08;color:#ffc15a;border-color:#7a5210}
+html.hot .ln{border-bottom-color:rgba(255,120,60,.15)}
+html.hot .sum,html.hot .trkr,html.hot .tnote,html.hot .trkh{background:#1d1210;border-color:rgba(255,120,60,.22)}
+html.hot .sum .tot{border-top-color:rgba(255,120,60,.2)}html.hot .sum .tot span:last-child{color:#ff4a2f}
+html.hot .steps .b{background:#1d1210}
+html.hot .steps li:not(.done):not(.cur) .tx b{color:#8a7468}
+html.hot .trkz.ed,html.hot .edban{background:#1d1210}
+html.hot .portaria{background:#2a1f08;border-color:#7a5a10;color:#ffd98a}
+html.hot .zapF{background:#0f2a1a;color:#86efac}
+html.hot #sErr{background:#2a0e0e;color:#fca5a5}
+html.hot .add,html.hot .cbar button{background:linear-gradient(#ff3a1f,#c4180f);box-shadow:0 5px 0 #7d0f0b,0 0 22px rgba(255,60,20,.45)}
+html.hot #stP{background:#0f2a1a!important;color:#86efac!important}
+html.hot body.fechado #stP{background:#2a0e0e!important;color:#fca5a5!important}
+/* botão claro / preto */
+#temaB{cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+#temaB:active{transform:scale(.95)}
 </style>
 </head>
 <body>
@@ -521,7 +604,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--rd) 50%)
   <div class="brand"><div class="rlogo" id="hLogo"><div class="sun"></div><div class="k"><img src="logo.webp" alt="Hot Burguer" draggable="false"></div></div></div>
   <a class="addr" id="addr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg><span id="addrT"></span></a><br>
   <div class="ribbon"><i></i><span>HOT DOGS · BIG HOTS</span></div>
-  <div class="meta"><span class="pill day" id="dayP"></span><span class="pill" id="stP"></span><span class="pill" id="dlP">🛵 Delivery</span><span class="pill">💳 Pix, cartão e dinheiro</span><span class="pill">📸 @hot_burguer_dogueria</span></div>
+  <div class="meta"><span class="pill day" id="dayP"></span><span class="pill" id="stP"></span><button type="button" class="pill" id="temaB" aria-label="Trocar a cor do cardápio">☀️ Claro</button><span class="pill" id="dlP">🛵 Delivery</span><span class="pill">💳 Pix, cartão e dinheiro</span><span class="pill">📸 @hot_burguer_dogueria</span></div>
   <div class="mesaQ" id="mesaQ"><div class="qr"><svg viewBox="0 0 21 21" width="46" height="46" aria-hidden="true" shape-rendering="crispEdges"><path fill="#1f1a19" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM8 0h2v2H8zM11 1h2v3h-2zM8 3h2v3H8zM9 8h3v2H9zM0 8h2v2H0zM3 9h3v2H3zM13 8h2v3h-2zM16 8h5v2h-5zM8 11h2v2H8zM11 12h3v2h-3zM15 12h2v3h-2zM18 11h3v2h-3zM8 14h3v2H8zM12 15h2v3h-2zM18 14h3v3h-3zM8 17h3v4H8zM15 17h2v4h-2zM12 19h2v2h-2zM18 18h3v3h-3z"/></svg></div>
     <div><b>Pediu na mesa? É pelo QR Code!</b><small>Aponte a câmera para o QR Code da sua mesa, escolha os lanches e o pedido cai direto na cozinha. Sem esperar o garçom.</small></div></div>
   <div class="notice" style="margin-top:12px">🌭 <b>O clássico do Planalto desde 2016.</b> Monte seu pedido por aqui e acompanhe o preparo em tempo real.</div>
@@ -892,7 +975,7 @@ function calcFDS(){ fer=CONFIG.feriados.includes(H.iso); const f=String(CONFIG.f
 const fmtTel=n=>{const d=n.slice(2);return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`};
 
 /* ======================= render ======================= */
-const PH=e=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#fbf3e2"/><circle cx="200" cy="200" r="150" fill="#d7262c"/><circle cx="200" cy="200" r="118" fill="#fff8ea"/><text x="200" y="245" font-size="130" text-anchor="middle">${e}</text></svg>`);
+const PH=e=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><radialGradient id="g"><stop offset="0" stop-color="#3a1408"/><stop offset="1" stop-color="#120807"/></radialGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="150" fill="#e3261f"/><circle cx="200" cy="200" r="118" fill="#1a0e0c"/><text x="200" y="245" font-size="130" text-anchor="middle">${e}</text></svg>`);
 const FOTO_PADRAO=PH("🌭"), FOTO_BEB=PH("🥤");   /* item sem foto: desenho no lugar (bebidas com copo) */
 let FOTOS={};   /* fotos trocadas pelo dono no painel */
 const ehUrl=k=>/^https:\/\//i.test(String(k||"").trim());
@@ -996,7 +1079,12 @@ function embers(cv,n,full){ if(REDUZ) return; const c=cv.getContext("2d"); let W
     P.forEach(e=>{ e.y-=e.v; e.w+=.03; e.x+=Math.sin(e.w)*.6*devicePixelRatio; const a=Math.max(0,e.y/Hh);
       c.beginPath(); c.arc(e.x,e.y,e.r,0,7); c.fillStyle=`rgba(255,${150+Math.floor(a*80)},${40+Math.floor(a*60)},${a*.9})`; c.shadowBlur=12*devicePixelRatio; c.shadowColor="#ffb21a"; c.fill();
       if(e.y<0){ Object.assign(e,mk()); } }); requestAnimationFrame(f); })(); }
-/* (sem brasas no Hot Burguer) */
+/* brasas subindo (aparecem só no tema preto) */
+embers($("#embers"),38,true);
+/* botão claro / preto: sempre abre no preto; a troca vale só enquanto a página está aberta */
+(()=>{ const b=$("#temaB"), h=document.documentElement, m=document.querySelector('meta[name="theme-color"]');
+  const pinta=()=>{ const hot=h.classList.contains("hot"); b.textContent=hot?"☀️ Claro":"🔥 Preto"; if(m) m.content=hot?"#0b0706":"#d7262c"; };
+  b.onclick=()=>{ h.classList.toggle("hot"); pinta(); }; pinta(); })();
 const intro=$("#intro"); let gone=false;
 function enter(){ if(gone) return; gone=true; intro.classList.add("out"); setTimeout(()=>intro.remove(),1000); }
 if(REDUZ||sessionStorage.getItem("hotburguer_intro")) { intro.remove(); gone=true; } else { try{sessionStorage.setItem("hotburguer_intro","1")}catch(e){} setTimeout(enter,3200); intro.onclick=enter; }
