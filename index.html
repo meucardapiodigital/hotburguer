@@ -1331,9 +1331,31 @@ function drawC(){ { const tn=$("#tNote"); if(tn) tn.style.display=(TAXA_CARTAO["
   $("#geoB").style.display=$("#geoI").style.display=$("#rotaN").style.display=MODO==="entrega"?"":"none"; $("#pfT").textContent=MODO==="entrega"?"Dados para entrega":"Seus dados";
   $("#pfR").innerHTML=r?`<div class="card">Olá, <b>${esc(PF.nome)}</b>! 👋<br>📱 ${esc(PF.tel)}${MODO==="entrega"&&LOC?`<br>📍 ${esc(nomeLoc(LOC))}${LOC.c?` · Bloco ${esc(PF.bloco)} · Apto ${esc(PF.apto)}`:` — ${esc(PF.end)}`}${PF.ref?`<br>Ref.: ${esc(PF.ref)}`:""}<br>🛵 Taxa de entrega: <b>${txE(LOC.t)}</b>`:""}</div><button class="lnk" id="edit">Alterar meus dados</button>`:"";
   if(!r) [["Nome","nome"],["Tel","tel"],["End","end"],["Ref","ref"],["Bloco","bloco"],["Apto","apto"]].forEach(([a,b])=>{ const el=$("#p"+a); if(!el.value) el.value=PF[b]||""; }); drawLoc(); upd(); }
-$("#geoB").onclick=()=>{ if(!navigator.geolocation){ $("#geoI").textContent="Seu celular não permitiu. Seguimos pelo endereço."; return; } $("#geoB").textContent="⏳ Pegando sua localização…";
-  navigator.geolocation.getCurrentPosition(p=>{ GEO={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)}; $("#geoB").textContent="📍 Atualizar localização"; $("#geoI").textContent="✅ Localização recebida"; $("#geoI").className="ok"; },
-  ()=>{ $("#geoB").textContent="📍 Enviar minha localização"; $("#geoI").textContent="Tudo bem! Seguimos pelo endereço digitado."; },{enableHighAccuracy:true,timeout:15000}); };
+/* ---- 📍 localização do cliente (vai no WhatsApp e no painel como link do Google Maps) ----
+   1ª tentativa: GPS (alta precisão). Se demorar ou falhar, tenta de novo pela rede/Wi-Fi.
+   Fica guardada neste celular por 3 horas (se a página recarregar, não se perde). */
+const GEO_K="hotburguer_geo", mapaDe=g=>`https://maps.google.com/?q=${g.lat},${g.lng}`;
+{ const g=lsG(GEO_K); if(g&&g.lat&&Date.now()-(g.t||0)<3*3600e3) GEO=g; }
+const NAV_APP=/FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp/i.test(navigator.userAgent);
+function geoMostra(){ const b=$("#geoB"), i=$("#geoI"); if(!b) return;
+  if(GEO){ b.textContent="📍 Atualizar localização"; i.className="ok"; i.innerHTML=`✅ Localização recebida${GEO.acc?` (precisão de ~${GEO.acc} m)`:""} · <a href="${mapaDe(GEO)}" target="_blank" rel="noopener">conferir no mapa</a><br><small>Ela vai junto no pedido para o entregador.</small>`; }
+  else { b.textContent="📍 Enviar minha localização"; } }
+function geoPega(){ return new Promise((ok,falha)=>{ const g=navigator.geolocation;
+  const pos=p=>ok({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0),t:Date.now()});
+  g.getCurrentPosition(pos,e=>{ if(e&&e.code===1) return falha(e);   /* bloqueou: não adianta tentar de novo */
+    g.getCurrentPosition(pos,falha,{enableHighAccuracy:false,timeout:20000,maximumAge:120000}); },{enableHighAccuracy:true,timeout:9000,maximumAge:0}); }); }
+$("#geoB").onclick=async()=>{ const b=$("#geoB"), i=$("#geoI");
+  if(!navigator.geolocation||!window.isSecureContext){ i.className=""; i.textContent="⚠️ Este navegador não libera a localização. Escreva bem o endereço e o ponto de referência."; return; }
+  b.disabled=true; b.textContent="⏳ Pegando sua localização…"; i.className=""; i.textContent="Se o celular perguntar, toque em Permitir.";
+  try{ GEO=await geoPega(); lsS(GEO_K,GEO); geoMostra(); }
+  catch(e){ GEO=null; i.className="";
+    i.innerHTML=e&&e.code===1
+      ?(NAV_APP?"⚠️ O navegador do Instagram/WhatsApp não libera a localização. Toque nos ⋮ e escolha <b>Abrir no Chrome</b> (ou Safari) e tente de novo."
+               :"⚠️ A localização está bloqueada para este site. Toque no 🔒 ao lado do endereço do site › <b>Permissões</b> › <b>Localização</b> › <b>Permitir</b>, e toque de novo no botão.")
+      :"⚠️ Não deu para achar sua localização. Ligue a <b>Localização (GPS)</b> do celular e toque de novo no botão.";
+    b.textContent="📍 Tentar de novo"; }
+  finally{ b.disabled=false; } };
+geoMostra();
 const er=el=>{ el.classList.remove("err"); void el.offsetWidth; el.classList.add("err"); el.focus?.(); };
 $("#send").onclick=()=>{ if(EDITP) return salvaEdicao(); if(!CART.length||!ABERTO) return; const r=$("#pfF").style.display==="none";
   const p=r?{...PF}:{nome:$("#pNome").value.trim(),tel:$("#pTel").value.trim(),end:$("#pEnd").value.trim(),ref:$("#pRef").value.trim(),bloco:$("#pBloco").value.trim(),apto:$("#pApto").value.trim(),loc:LOC?LOC.n:""};
