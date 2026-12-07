@@ -564,6 +564,8 @@ html.hot .steps li:not(.done):not(.cur) .tx b{color:#8a7468}
 html.hot .trkz.ed,html.hot .edban{background:#1d1210}
 .trkz.canc{background:transparent!important;color:#ef4444!important;border:1.5px solid rgba(239,68,68,.6)!important;box-shadow:none!important;margin-top:12px}
 .trkz.canc:disabled{opacity:.6}
+.trkz.zapR{background:#16a34a!important;color:#fff!important;border:0!important;margin:12px 0 4px;animation:zpP 1.4s ease-in-out infinite}
+@keyframes zpP{50%{box-shadow:0 0 0 6px rgba(22,163,74,.25)}}
 html.hot .portaria{background:#2a1f08;border-color:#7a5a10;color:#ffd98a}
 html.hot .zapF{background:#0f2a1a;color:#86efac}
 html.hot #sErr{background:#2a0e0e;color:#fca5a5}
@@ -1352,6 +1354,18 @@ $("#send").onclick=()=>{ if(EDITP) return salvaEdicao(); if(!CART.length||!ABERT
   enviaOnline(p,m); };
 /* ======================= pedido online (painel) ======================= */
 let ENVIANDO=false;
+/* ---- abre o WhatsApp sem sair do cardápio ----
+   No celular: whatsapp:// abre direto o aplicativo (sem a página "continuar para o chat / usar o WhatsApp Web")
+   e esta aba continua aqui, já na tela do status. Quando o cliente volta do WhatsApp, o acompanhamento está aberto.
+   No computador: abre o WhatsApp Web em outra aba. Se nada abrir, aparece um botão "Enviar no WhatsApp" no status. */
+const EH_CEL=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+let ZAPP=null;   /* mensagem que ainda não foi para o WhatsApp (mostra o botão de reenviar no status) */
+const linkZap=t=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
+function abreZap(texto){ ZAPP=texto; const limpa=()=>{ if(document.hidden){ ZAPP=null; document.removeEventListener("visibilitychange",limpa); try{ desenhaTrk(); }catch(e){} } };
+  document.addEventListener("visibilitychange",limpa);
+  if(EH_CEL){ const a=document.createElement("a"); a.href=`whatsapp://send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`; document.body.appendChild(a); a.click(); a.remove(); }
+  else { const w=window.open(`https://web.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(texto)}`,"_blank","noopener"); if(w) ZAPP=null; }
+  setTimeout(()=>{ try{ desenhaTrk(); }catch(e){} },1800); }
 function aviso(t){ const tt=$("#toast"), o=tt.textContent; tt.textContent=t; tt.classList.add("show"); clearTimeout(tt._t); tt._t=setTimeout(()=>{ tt.classList.remove("show"); setTimeout(()=>tt.textContent=o,400); },2600); }
 async function enviaOnline(p,m){ if(ENVIANDO) return; const b=$("#send"), agora=Date.now(), tr=$("#troco").value.trim(), ob0=$("#obs").value.trim();
   /* balcão e retirada chegam no painel como "Balcão"; o pedido de quem está no balcão vai marcado na observação */
@@ -1362,14 +1376,14 @@ async function enviaOnline(p,m){ if(ENVIANDO) return; const b=$("#send"), agora=
     cliente:{nome:p.nome, tel:p.tel}, modo:MODO==="entrega"?"entrega":MODO==="mesa"?"mesa":"balcao", mesa:MODO==="mesa"?MESA:"", end,
     itens:CART.map(l=>({n:l.n, det:l.det, q:l.q, p:l.pr})), subtotal:sub(), taxa:taxaE(), taxaCartao:taxaC(), total:Math.round((sub()+taxaC()+taxaE())*100)/100,
     pag:pagTxt, troco:PAG==="Dinheiro"?tr:"", obs:ob };
-  const zap=n=>`https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(msgZap(p,n,tr,ob))}`, uOk=zap(ped.num), uSo=zap("");
+  const tOk=msgZap(p,ped.num,tr,ob), tSo=msgZap(p,"",tr,ob);
   ENVIANDO=true; b.disabled=true; b.innerHTML='<span class="sp"></span>Enviando…'; $("#sErr").style.display="none";
   try{ const id=await Promise.race([DB.criar(ped),new Promise((_,r)=>setTimeout(()=>r(new Error("tempo")),15000))]);
     lsS("hotburguer_abrir",id); window.kombiVai&&kombiVai(); window.cavEnviou&&cavEnviou(); CART=[]; $("#obs").value=""; $("#troco").value=""; ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; upd(); hide(); acompanhar(id,ped.num,true);
     if(MODO==="mesa") aviso("✅ Pedido enviado para a cozinha!");
     else if(MODO==="balcao") aviso("✅ Pedido na cozinha! Aguarde no balcão");
-    else { aviso("✅ Pedido registrado! Abrindo o WhatsApp…"); setTimeout(()=>{ location.href=uOk; },1200); } }
-  catch(e){ ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; location.href=uSo; } }
+    else { aviso("✅ Pedido registrado! Abrindo o WhatsApp…"); abreZap(tOk); } }
+  catch(e){ ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; aviso("⚠️ Sem conexão com o sistema. Enviando pelo WhatsApp…"); abreZap(tSo); } }
 function msgZap(p,n,tr,ob){ const L=[], br=x=>brl(x).replace(/ /g," "), linha="━━━━━━━━━━━━━━━";
   L.push(`🌭 *HOT BURGUER — ${n?"PEDIDO #"+n:"NOVO PEDIDO"}*`,linha,MODO==="entrega"?"🛵 *ENTREGA*":MODO==="mesa"?"🍽️ *MESA "+MESA+"*":MODO==="balcao"?"🏪 *NO BALCÃO*":"🏠 *RETIRADA NO LOCAL*","");
   L.push(`👤 *Cliente:* ${p.nome}`,`📱 *WhatsApp:* ${p.tel}`,"","🍽️ *ITENS DO PEDIDO*");
@@ -1418,6 +1432,7 @@ function desenhaTrk(){ const bt=$("#trkBtn"), lst=MEUS.slice().reverse().filter(
   const al=m&&m.alt?ALTS[m.alt]:null, pend=!!al&&al.status==="recebido";
   $("#trkB").innerHTML=`${tabs}<div class="trkh ${x.status}"><span class="ic">${st.i}</span><div><b>${labS(x,x.status)}</b><small>${subS(x,x.status)}</small></div></div>
    ${x.status==="cancelado"?"":`<ol class="steps">${et.map((k,i)=>`<li class="${i<at2?"done":i===at2?"cur":""}"><span class="b">${i<at2?"✓":STATUS[k].i}</span><span class="tx"><b>${labS(x,k)}</b><small>${x.hist&&x.hist[k]?hmT(x.hist[k]):i===at2+1&&!fim?"aguardando…":""}</small></span></li>`).join("")}</ol>`}
+   ${ZAPP?`<a class="trkz zapR" target="_blank" rel="noopener" href="${linkZap(ZAPP)}" data-zapok>💬 O WhatsApp não abriu? Toque aqui para enviar</a>`:""}
    ${!fim?`<div class="tnote">⏱️ Esta tela atualiza sozinha. Pode fechar o cardápio: quando voltar pelo link, seu pedido continua aqui.</div>`:""}
    ${x.status==="cancelado"?"":pend?`<div class="notice trkal">⏳ ${ehCanc(al)?"Seu pedido de cancelamento foi enviado. Assim que a cozinha receber, o pedido aparece como cancelado.":"Sua alteração foi enviada e está aguardando a cozinha confirmar."}</div>`:al&&al.status==="recusada"?`<div class="notice trkal">⚠️ ${ehCanc(al)?"Não deu para cancelar: o pedido já estava pronto.":"Não foi possível alterar: o pedido já tinha saído do preparo."} Fale com a gente pelo WhatsApp.</div>`:""}
    ${x.alterado?`<div class="tnote">✏️ Pedido alterado ${x.alterado.por==="loja"?"pelo Hot Burguer":"por você"} às ${hmT(x.alterado.em)}.</div>`:""}
@@ -1426,10 +1441,11 @@ function desenhaTrk(){ const bt=$("#trkBtn"), lst=MEUS.slice().reverse().filter(
     <div class="t"><span>Total</span><span>${brl(x.total)}</span></div><small>💳 ${esc(x.pag)}${x.end?` · 🛵 ${esc(x.end.bairro)}`:x.modo==="mesa"?" · 🍽️ Mesa "+esc(x.mesa||""):/BALCÃO/.test(x.obs||"")?" · 🏪 Balcão":" · 🏠 Retirada"}</small></div>
    ${podeEditar(x)&&!pend?`<button class="trkz ed" data-tedit="${x.id||TRKSEL}">✏️ Editar este pedido</button><small class="edh">Dá para acrescentar ou retirar itens enquanto o pedido está ${x.status==="recebido"?"aguardando a cozinha":"em preparo"}.</small>
      <button class="trkz canc" data-tcanc="${x.id||TRKSEL}">❌ Cancelar pedido</button><small class="edh">Dá para cancelar até o pedido ficar pronto.</small>`:""}
-   <a class="trkz" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(`Olá! Sobre o meu pedido #${x.num} (${x.cliente.nome}).${/^Pix/.test(x.pag||"")?" Segue o comprovante do Pix.":""}`)}">💬 ${/^Pix/.test(x.pag||"")?"Enviar comprovante do Pix no WhatsApp":"Falar com o Hot Burguer no WhatsApp"}</a>
+   <a class="trkz" target="_blank" rel="noopener" href="${linkZap(`Olá! Sobre o meu pedido #${x.num} (${x.cliente.nome}).${/^Pix/.test(x.pag||"")?" Segue o comprovante do Pix.":""}`)}">💬 ${/^Pix/.test(x.pag||"")?"Enviar comprovante do Pix no WhatsApp":"Falar com o Hot Burguer no WhatsApp"}</a>
    <button class="trkz nv" id="trkNovo">🛒 Fazer outro pedido</button>
    ${fim?`<button class="trkrm" data-trem="${TRKSEL}">Tirar este pedido da lista</button>`:""}`; }
 $("#trkBtn").onclick=()=>{ const at=MEUS.slice().reverse().find(m=>ativo(TRKS[m.id])); if(at) TRKSEL=at.id; desenhaTrk(); show("#trk"); };
+document.addEventListener("click",e=>{ if(e.target.closest("[data-zapok]")) setTimeout(()=>{ ZAPP=null; desenhaTrk(); },800); });
 document.addEventListener("click",e=>{ const t=e.target.closest("[data-tsel],[data-tedit],[data-tcanc],[data-trem],#trkNovo"); if(!t) return;
   if(t.dataset.tcanc){ cancelaPedido(t.dataset.tcanc,t); return; }
   if(t.id==="trkNovo"){ hide(); document.getElementById("s-esp")?.scrollIntoView({behavior:"smooth"}); return; }
@@ -1459,13 +1475,13 @@ async function salvaEdicao(){ if(ENVIANDO||!EDITP) return; const E=EDITP, x=E.x,
   const alt={ loja:LOJA_ID, tipo:"alteracao", alteraDe:E.id, num:x.num, dia:hojeISO(), criado:agora, status:"recebido", hist:{recebido:agora},
     cliente:x.cliente, modo:x.modo, mesa:x.mesa||"", end:x.end||null, itens:CART.map(l=>({n:l.n,det:l.det,q:l.q,p:l.pr})),
     subtotal:sb, taxa:x.taxa||0, taxaCartao:tc, total:Math.round((sb+tc+(x.taxa||0))*100)/100, pag:String(x.pag||"").replace(/=\s*R\$\s*[\d.,]+/,"= "+brl(tc)), troco:x.troco||"", obs:ob };
-  const wa=t=>`https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(t)}`, msg=msgAlt(alt);
+  const msg=msgAlt(alt);
   ENVIANDO=true; b.disabled=true; b.innerHTML='<span class="sp"></span>Salvando…';
   try{ const aid=await Promise.race([DB.criar(alt),new Promise((_,r)=>setTimeout(()=>r(new Error("tempo")),15000))]);
     const m=MEUS.find(y=>y.id===E.id); if(m){ m.alt=aid; meusSalva(); vigia(m); }
     ENVIANDO=false; b.disabled=false; fimEdicao(); TRKSEL=E.id; desenhaTrk(); show("#trk"); lsS("hotburguer_abrir",E.id);
-    aviso("✏️ Alteração enviada! Abrindo o WhatsApp…"); setTimeout(()=>{ location.href=wa(msg); },1200); }
-  catch(e){ ENVIANDO=false; b.disabled=false; fimEdicao(); hide(); location.href=wa(msg+"\n⚠️ Alteração enviada só pelo WhatsApp (o sistema estava sem conexão)."); } }
+    aviso("✏️ Alteração enviada! Abrindo o WhatsApp…"); abreZap(msg); }
+  catch(e){ ENVIANDO=false; b.disabled=false; fimEdicao(); hide(); abreZap(msg+"\n⚠️ Alteração enviada só pelo WhatsApp (o sistema estava sem conexão)."); } }
 /* ---- ❌ o cliente cancela o pedido (até "em preparo"). Vai como um pedido de alteração marcado; o painel aplica sozinho ---- */
 const CANC_CLI="❌ CLIENTE CANCELOU O PEDIDO", ehCanc=a=>!!a&&a.obs===CANC_CLI;
 async function cancelaPedido(id,bt){ const x=TRKS[id], m=MEUS.find(y=>y.id===id); if(!x||!m) return;
@@ -1473,12 +1489,12 @@ async function cancelaPedido(id,bt){ const x=TRKS[id], m=MEUS.find(y=>y.id===id)
   if(!confirm(`Cancelar o pedido #${x.num}?`)) return;
   const agora=Date.now(), alt={ loja:LOJA_ID, tipo:"alteracao", alteraDe:id, num:x.num, dia:hojeISO(), criado:agora, status:"recebido", hist:{recebido:agora},
     cliente:x.cliente, modo:x.modo, mesa:x.mesa||"", end:x.end||null, itens:x.itens, subtotal:x.subtotal, taxa:x.taxa||0, taxaCartao:x.taxaCartao||0, total:x.total, pag:x.pag||"", troco:x.troco||"", obs:CANC_CLI };
-  const msg=`❌ *CANCELAMENTO — HOT BURGUER*\nQuero cancelar o pedido *#${x.num}* (${x.cliente.nome}).`, wa=`https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(msg)}`, zapOk=x.modo==="entrega"||(x.modo==="balcao"&&!/BALCÃO/.test(x.obs||""));
+  const msg=`❌ *CANCELAMENTO — HOT BURGUER*\nQuero cancelar o pedido *#${x.num}* (${x.cliente.nome}).`, zapOk=x.modo==="entrega"||(x.modo==="balcao"&&!/BALCÃO/.test(x.obs||""));
   if(bt){ bt.disabled=true; bt.textContent="Cancelando…"; }
   try{ const aid=await Promise.race([DB.criar(alt),new Promise((_,r)=>setTimeout(()=>r(new Error("tempo")),15000))]);
     m.alt=aid; meusSalva(); vigia(m); desenhaTrk(); window.cavFala&&cavFala("Poxa… cancelado! 💀 Volta logo, roqueiro.");
-    if(zapOk){ aviso("❌ Cancelamento enviado! Avisando no WhatsApp…"); setTimeout(()=>{ location.href=wa; },1200); } else aviso("❌ Cancelamento enviado para a cozinha"); }
-  catch(e){ if(bt){ bt.disabled=false; bt.textContent="❌ Cancelar pedido"; } aviso("⚠️ Sem conexão. Avise pelo WhatsApp."); location.href=wa; } }
+    if(zapOk){ aviso("❌ Cancelamento enviado! Avisando no WhatsApp…"); abreZap(msg); } else aviso("❌ Cancelamento enviado para a cozinha"); }
+  catch(e){ if(bt){ bt.disabled=false; bt.textContent="❌ Cancelar pedido"; } aviso("⚠️ Sem conexão. Avise pelo WhatsApp."); abreZap(msg); } }
 MEUS=meusLer(); meusSalva(); MEUS.forEach(vigia);
 (()=>{ const ab=lsG("hotburguer_abrir"); lsS("hotburguer_abrir",null); if(ab&&MEUS.some(m=>m.id===ab)){ TRKSEL=ab; show("#trk"); } desenhaTrk(); })();
 /* ---- aberto/fechado e itens esgotados (controlados pelo painel) ---- */
