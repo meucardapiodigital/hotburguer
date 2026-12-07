@@ -10,7 +10,7 @@
 <link rel="icon" href="icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Lobster&family=Lora:wght@600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Lobster&family=Metal+Mania&family=Lora:wght@600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07030a;--wood:#14060d;--card:#170a12;--line:rgba(242,182,50,.25);--gold:#f2b632;--gold2:#ffe08a;--red:#9b1712;--red2:#e0141b;--fire:#ffc21a;
   --paper:#f3dfb6;--paper2:#e6c992;--ink:#3a2412;--cream:#fff6e6;--muted:#c9a9ae;--zap:#1fa855}
@@ -562,12 +562,67 @@ html.hot .sum .tot{border-top-color:rgba(255,120,60,.2)}html.hot .sum .tot span:
 html.hot .steps .b{background:#1d1210}
 html.hot .steps li:not(.done):not(.cur) .tx b{color:#8a7468}
 html.hot .trkz.ed,html.hot .edban{background:#1d1210}
+.trkz.canc{background:transparent!important;color:#ef4444!important;border:1.5px solid rgba(239,68,68,.6)!important;box-shadow:none!important;margin-top:12px}
+.trkz.canc:disabled{opacity:.6}
 html.hot .portaria{background:#2a1f08;border-color:#7a5a10;color:#ffd98a}
 html.hot .zapF{background:#0f2a1a;color:#86efac}
 html.hot #sErr{background:#2a0e0e;color:#fca5a5}
 html.hot .add,html.hot .cbar button{background:linear-gradient(#ff3a1f,#c4180f);box-shadow:0 5px 0 #7d0f0b,0 0 22px rgba(255,60,20,.45)}
 html.hot #stP{background:#0f2a1a!important;color:#86efac!important}
 html.hot body.fechado #stP{background:#2a0e0e!important;color:#fca5a5!important}
+/* =====================================================================
+   PEGADA ROCK / METAL (discreta): letra metal só nos títulos, nomes dos
+   lanches em letra forte e legível, e o mascote (caveira barbuda).
+   ===================================================================== */
+.sh h2,#intro .sub{font-family:"Metal Mania",Lobster,cursive!important;font-weight:400!important;letter-spacing:.03em}
+.ribbon span{font-family:"Metal Mania",Anton,sans-serif;letter-spacing:.08em;font-size:1.08em}
+.dish h3,.big h3,.mcard h3,.sheet h2,.cb .cn{font-family:Anton,Impact,sans-serif!important;font-weight:400!important;letter-spacing:.015em}
+.dish h3{font-size:20px}.mcard h3{font-size:16px}
+nav.cats{border-image:linear-gradient(90deg,#7d0f0b,#e3261f 20%,#c9c9c9 50%,#e3261f 80%,#7d0f0b) 1}
+
+/* ---------- mascote no canto: a caveira estica o braço até onde o cliente toca ---------- */
+#cav{position:fixed;left:-4px;bottom:0;z-index:46;width:96px;height:120px;overflow:hidden;cursor:pointer;transition:transform .45s cubic-bezier(.2,1.3,.4,1),bottom .35s}
+#cav .in2{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+#cav img{position:absolute;left:0;top:0;width:100%;height:auto;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 0 10px rgba(255,70,20,.35))}
+@keyframes breathe{50%{transform:translateY(-2px) scale(1.012)}}
+body.temcart #cav{bottom:74px}
+body.sheetOn #cav{transform:translateY(85%)}
+#cav.hop .in2{transform:translateY(-8px) rotate(var(--lean,4deg))}
+#cav.headbang .in2{animation:hb .32s ease-in-out 3}
+@keyframes hb{50%{transform:rotate(-9deg) translateY(4px)}}
+.cavSay{position:fixed;z-index:47;max-width:min(64vw,250px);padding:9px 13px;border-radius:16px 16px 16px 4px;background:#fff6ea;color:#2a120a;font-weight:800;font-size:14px;line-height:1.28;
+  box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 2px #e3261f,0 0 18px rgba(255,70,20,.35);opacity:0;transform:scale(.4) translateY(10px);transform-origin:0 100%;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+.cavSay.show{opacity:1;transform:none}
+.cavSay b{color:#c4180f}
+#cavSay{left:80px;bottom:100px}
+body.temcart #cavSay{bottom:174px}
+body.sheetOn #cavSay{bottom:60px}
+.armFx{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:visible;width:100%;height:100%}
+
+/* ---------- abertura: a caveira sobe das chamas e coloca a logo no lugar ---------- */
+#intro{justify-content:flex-start!important;padding-top:max(7vh,28px)}
+#intro .rlogo{--w:min(62vw,300px,34vh);animation:none!important;opacity:0;will-change:transform;z-index:4}
+#intro .rlogo.on{opacity:1}
+#intro .sub{animation:none!important;opacity:0;transition:opacity .6s}
+#intro .tap{animation:none!important;opacity:0;transition:opacity .6s;margin-top:14px}
+#intro.fim .sub,#intro.fim .tap{opacity:1}
+#intro .iCav{position:absolute;left:50%;bottom:0;z-index:3;width:min(50vw,230px,30vh);height:auto;transform:translate(-50%,105%);animation:cavUp .75s .1s cubic-bezier(.2,1.2,.35,1) forwards;filter:drop-shadow(0 0 24px rgba(255,70,20,.5))}
+@keyframes cavUp{to{transform:translate(-50%,0)}}
+#intro.bang .iCav{animation:cavUp .01s forwards,hb2 .3s ease-in-out 2}
+@keyframes hb2{50%{transform:translate(-50%,0) rotate(-6deg) translateY(6px)}}
+#iSay{position:absolute;left:50%;translate:-50% 0;bottom:calc(min(50vw,230px,30vh)*1.25 + 10px);transform-origin:50% 100%;border-radius:16px;z-index:6;text-align:center;font-size:15px;width:max-content}
+#cav{transform:translateY(115%)}#cav.on{transform:none}body.sheetOn #cav,body.sheetOn #cav.on{transform:translateY(130%);bottom:0}
+body.sheetOn #cavSay{opacity:0!important}
+.tapRing{position:fixed;z-index:89;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid #ff7a1f;box-shadow:0 0 10px #ff4a1f;pointer-events:none;animation:ring .55s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(3.4);opacity:0}}
+.tapSpk{position:fixed;z-index:89;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ffd84d;box-shadow:0 0 8px #ff6a1f;pointer-events:none;animation:spk .5s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+#intro .shock{position:absolute;z-index:2;border-radius:50%;border:4px solid #ff7a1f;pointer-events:none;animation:shock .6s ease-out forwards;box-shadow:0 0 30px #ff5a1f}
+@keyframes shock{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+#intro.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+#intro .armFx{position:absolute;z-index:5}
+
 /* botão claro / preto */
 #temaB{cursor:pointer;font:inherit;font-size:13px;font-weight:700}
 #temaB:active{transform:scale(.95)}
@@ -594,14 +649,21 @@ html.hot body.fechado #stP{background:#2a0e0e!important;color:#fca5a5!important}
 </svg>
 
 <div id="intro" role="button" aria-label="Entrar no cardápio">
-  <div class="rlogo"><div class="sun"></div><div class="k"><img src="logo.webp" alt="Hot Burguer" draggable="false"></div></div>
+  <div class="rlogo" id="iLogo"><div class="sun"></div><div class="k"><img src="logo-hot.png" alt="Hot Burguer" draggable="false"></div></div>
   <div class="sub">Hot Dogs &amp; Big Hots</div><div class="iln"></div>
   <div class="tap">Toque para entrar</div>
-  <div class="vrum"><svg class="kb" viewBox="0 0 120 64" aria-hidden="true"><use href="#kombiS"/></svg></div>
+  <img class="iCav" id="iCav" src="caveira.png" alt="" draggable="false">
+  <div class="cavSay" id="iSay"></div>
+  <svg class="armFx" id="iArm" aria-hidden="true"></svg>
 </div>
 
+<!-- mascote: a caveira barbuda no canto (estica o braço até onde o cliente toca e vai falando) -->
+<div id="cav" aria-hidden="true"><div class="in2"><img src="caveira.png" alt="" draggable="false"></div></div>
+<div class="cavSay" id="cavSay" role="status" aria-live="polite"></div>
+<svg class="armFx" id="armFx" aria-hidden="true"></svg>
+
 <header class="wrap">
-  <div class="brand"><div class="rlogo" id="hLogo"><div class="sun"></div><div class="k"><img src="logo.webp" alt="Hot Burguer" draggable="false"></div></div></div>
+  <div class="brand"><div class="rlogo" id="hLogo"><div class="sun"></div><div class="k"><img src="logo-hot.png" alt="Hot Burguer" draggable="false"></div></div></div>
   <a class="addr" id="addr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg><span id="addrT"></span></a><br>
   <div class="ribbon"><i></i><span>HOT DOGS · BIG HOTS</span></div>
   <div class="meta"><span class="pill day" id="dayP"></span><span class="pill" id="stP"></span><button type="button" class="pill" id="temaB" aria-label="Trocar a cor do cardápio">☀️ Claro</button><span class="pill" id="dlP">🛵 Delivery</span><span class="pill">💳 Pix, cartão e dinheiro</span><span class="pill">📸 @hot_burguer_dogueria</span></div>
@@ -629,7 +691,9 @@ html.hot body.fechado #stP{background:#2a0e0e!important;color:#fca5a5!important}
   <h2 style="margin-top:0;display:flex;justify-content:space-between;align-items:center">Seu pedido <button class="xb" style="position:static;width:40px;height:40px" data-close aria-label="Fechar">✕</button></h2>
   <div id="edBan" class="edban" hidden><span id="edBanT"></span><small>Mude as quantidades abaixo (no − até zerar, o item sai) ou volte ao cardápio para acrescentar itens.</small><div class="edbt"><button type="button" class="ck" id="edMais">+ Acrescentar itens</button><button type="button" class="ck" id="edCanc">Cancelar edição</button></div></div>
   <div id="lines"></div>
-  <div class="blk"><h4>Como você quer receber?</h4><div class="chips" id="modo"><button class="ck" data-v="entrega">🛵 Entrega</button><button class="ck" data-v="retirada">🏠 Retirar no local</button></div></div>
+  <div class="blk"><h4>Como você quer receber?</h4><div class="chips" id="modo"><button class="ck" data-v="entrega">🛵 Entrega</button><button class="ck" data-v="retirada">🏠 Retirar no local</button><button class="ck" data-v="balcao">🏪 Estou no balcão</button><button class="ck" data-v="mesa">🍽️ Estou na mesa</button></div>
+    <div id="mesaF" hidden><label class="lbl" for="pMesa">Número da sua mesa</label><input class="inp" id="pMesa" inputmode="numeric" maxlength="3" placeholder="Ex.: 5"><div class="notice" style="margin-top:8px">🍽️ O pedido vai direto para a cozinha e a gente leva na sua mesa.</div></div>
+    <div class="notice" id="balN" hidden style="margin-top:10px">🏪 O pedido vai direto para a cozinha. Aguarde no balcão: a gente chama pelo seu nome quando estiver pronto.</div></div>
   <div class="blk"><h4 id="pfT">Seus dados</h4><div id="pfR"></div>
     <div id="pfF"><label class="lbl" for="pNome">Nome</label><input class="inp" id="pNome" autocomplete="name" placeholder="Seu nome">
       <label class="lbl" for="pTel">WhatsApp</label><input class="inp" id="pTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(92) 9 9999-9999">
@@ -1068,7 +1132,7 @@ lerPlanilha(); setInterval(()=>{ if(document.visibilityState==="visible") lerPla
 let io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.15});
 $$(".reveal").forEach(e=>REDUZ?e.classList.add("in"):io.observe(e)); window.__obs=1;
 const cio=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ $$(".chip").forEach(c=>c.classList.toggle("on",c.dataset.go===e.target.id));
-  const ch=$(`.chip[data-go="${e.target.id}"]`),r=$("#cats"); if(ch) r.scrollTo({left:ch.offsetLeft-r.clientWidth/2+ch.clientWidth/2,behavior:"smooth"}); }}),{rootMargin:"-40% 0px -55% 0px"});
+  const ch=$(`.chip[data-go="${e.target.id}"]`),r=$("#cats"); if(ch) r.scrollTo({left:ch.offsetLeft-r.clientWidth/2+ch.clientWidth/2,behavior:"smooth"}); window.cavSec&&cavSec(e.target.id); }}),{rootMargin:"-40% 0px -55% 0px"});
 $$(".sec").forEach(s=>cio.observe(s));
 function embers(cv,n,full){ if(REDUZ) return; const c=cv.getContext("2d"); let W,Hh,P=[];
   const rs=()=>{ W=cv.width=innerWidth*devicePixelRatio; Hh=cv.height=(full?innerHeight:Math.min(innerHeight,700))*devicePixelRatio; cv.style.height=(full?innerHeight:Math.min(innerHeight,700))+"px"; cv.style.width=innerWidth+"px"; };
@@ -1085,9 +1149,62 @@ embers($("#embers"),38,true);
 (()=>{ const b=$("#temaB"), h=document.documentElement, m=document.querySelector('meta[name="theme-color"]');
   const pinta=()=>{ const hot=h.classList.contains("hot"); b.textContent=hot?"☀️ Claro":"🔥 Preto"; if(m) m.content=hot?"#0b0706":"#d7262c"; };
   b.onclick=()=>{ h.classList.toggle("hot"); pinta(); }; pinta(); })();
-const intro=$("#intro"); let gone=false;
-function enter(){ if(gone) return; gone=true; intro.classList.add("out"); setTimeout(()=>intro.remove(),1000); }
-if(REDUZ||sessionStorage.getItem("hotburguer_intro")) { intro.remove(); gone=true; } else { try{sessionStorage.setItem("hotburguer_intro","1")}catch(e){} setTimeout(enter,3200); intro.onclick=enter; }
+/* braço de esqueleto da caveira: manga preta com borda laranja, osso do antebraço e a mão de osso apontando.
+   A ponta do dedo fica no (0,0) e aponta para a direita; k = escala (caveira maior na abertura). */
+const Braco=(()=>{
+  const q=(P,C,E,t)=>[(1-t)*(1-t)*P[0]+2*(1-t)*t*C[0]+t*t*E[0],(1-t)*(1-t)*P[1]+2*(1-t)*t*C[1]+t*t*E[1]], f=n=>n.toFixed(1);
+  function monta(fx,k){
+    fx.innerHTML=`<path class="aO" fill="none" stroke="#ff7a1f" stroke-width="${26*k}" stroke-linecap="round"/><path class="aS" fill="none" stroke="#141010" stroke-width="${21*k}" stroke-linecap="round"/>
+      <path class="aB" fill="none" stroke="#2a1a10" stroke-width="${13*k}" stroke-linecap="round"/><path class="aK" fill="none" stroke="#efe3c4" stroke-width="${8.5*k}" stroke-linecap="round"/><path class="aL" fill="none" stroke="#fff" stroke-width="${2.4*k}" stroke-linecap="round" opacity=".55"/>
+      <g class="aH"><g class="aH2" stroke="#2a1a10" stroke-width="1.8" stroke-linejoin="round" fill="#efe3c4">
+        <rect x="-50" y="-11" width="27" height="25" rx="9"/><path d="M-45 -3h15M-45 4h15" fill="none" stroke-width="1.1" opacity=".5"/>
+        <ellipse cx="-22" cy="8.5" rx="5.6" ry="3.4"/><ellipse cx="-23" cy="13.4" rx="5.6" ry="3.4"/><ellipse cx="-25" cy="17.8" rx="5" ry="3"/>
+        <rect x="-28" y="-4.6" width="14.5" height="9.2" rx="4.6"/><rect x="-15" y="-4" width="15" height="8" rx="4"/><circle cx="-14.5" cy="0" r="2.1" fill="#d6c49b" stroke-width="1"/>
+        <path d="M-45 -10Q-35 -19 -24 -12Q-26 -5 -37 -4Z"/></g></g>`;
+    const g=s=>fx.querySelector(s); return {k,aO:g(".aO"),aS:g(".aS"),aB:g(".aB"),aK:g(".aK"),aL:g(".aL"),aH:g(".aH"),aH2:g(".aH2")}; }
+  /* S = ombro, H = ponta do dedo */
+  function pose(A,S,H,press,vis){
+    const dx=H[0]-S[0], dy=H[1]-S[1], len=Math.max(1,Math.hypot(dx,dy)), ux=dx/len, uy=dy/len, flip=ux<0?-1:1, k=A.k;
+    const W=[H[0]-ux*46*k, H[1]-uy*46*k], L=Math.hypot(W[0]-S[0],W[1]-S[1]), C=[(S[0]+W[0])/2-uy*L*.18*flip,(S[1]+W[1])/2+ux*L*.18*flip];
+    const d=`M${f(S[0])} ${f(S[1])}Q${f(C[0])} ${f(C[1])} ${f(W[0])} ${f(W[1])}`, M=q(S,C,W,Math.min(.4,46*k/Math.max(L,1))), ds=`M${f(S[0])} ${f(S[1])}L${f(M[0])} ${f(M[1])}`;
+    A.aB.setAttribute("d",d); A.aK.setAttribute("d",d); A.aL.setAttribute("d",d); A.aO.setAttribute("d",ds); A.aS.setAttribute("d",ds);
+    [A.aO,A.aS,A.aB,A.aK,A.aL,A.aH].forEach(p=>p.style.opacity=vis?1:0);
+    A.aH2.setAttribute("transform",`scale(1 ${flip})`);
+    A.aH.setAttribute("transform",`translate(${f(H[0])} ${f(H[1])}) rotate(${f(Math.atan2(dy,dx)*57.2958)}) scale(${(k*(1-press*.1)).toFixed(3)})`); }
+  return {monta,pose}; })();
+const eOut=t=>{ const c=1.5; return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2); }, eIn=t=>t*t*t, eIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+/* abertura: a caveira sobe das chamas, tira a logo, levanta na ponta do dedo e crava no lugar */
+const intro=$("#intro"); let gone=false, sairT=0;
+function enter(){ if(gone) return; gone=true; clearTimeout(sairT); intro.classList.add("out"); setTimeout(()=>intro.remove(),1000); }
+function abertura(){
+  const Lg=$("#iLogo"), cv=$("#iCav"), say=$("#iSay"), fx=$("#iArm");
+  const T_GRAB=850, T_LIFT=1100, T_SLAM=1800, T_BACK=2000, T_END=2300;
+  let A=null, S, P0, Fc, Fw, t0=performance.now(), bateu=false, falou=false;
+  const frame=now=>{ if(gone) return; const t=now-t0;
+    if(t<T_GRAB){ requestAnimationFrame(frame); return; }
+    if(!A){ const r=cv.getBoundingClientRect(), lr=Lg.getBoundingClientRect(); A=Braco.monta(fx,r.width/96*.85);
+      S=[r.left+r.width*.86, r.top+r.height*.82]; Fc=[lr.left+lr.width/2, lr.top+lr.height/2]; Fw=lr.width;
+      P0=[Math.min(innerWidth-Fw*.22, S[0]+r.width*.08), r.top+r.height*.12]; Lg.classList.add("on"); }
+    let c, s, rot=0, H;
+    if(t<T_LIFT){ const e=eOut((t-T_GRAB)/(T_LIFT-T_GRAB)); c=P0; s=.36*Math.min(1,e); rot=-25; }
+    else if(t<T_SLAM){ const e=eIO((t-T_LIFT)/(T_SLAM-T_LIFT)); c=[P0[0]+(Fc[0]-P0[0])*e, P0[1]+(Fc[1]-P0[1])*e]; s=.36+(1.1-.36)*e; rot=-25*(1-e)+(e>.5?Math.sin(e*12)*4*(1-e):0); }
+    else { const e=Math.min(1,(t-T_SLAM)/160); c=Fc; s=1.1-.1*eOut(e); }
+    Lg.style.transform=`translate(${(c[0]-Fc[0]).toFixed(1)}px,${(c[1]-Fc[1]).toFixed(1)}px) scale(${s.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+    const Hl=[c[0], c[1]+Fw*s*.36];            /* ponta do dedo embaixo da logo */
+    if(t<T_LIFT){ const e=eOut(Math.min(1,(t-T_GRAB)/220)); H=[S[0]+(Hl[0]-S[0])*e, S[1]+(Hl[1]-S[1])*e]; }
+    else if(t<T_BACK) H=Hl;
+    else { const e=eIn(Math.min(1,(t-T_BACK)/(T_END-T_BACK))); H=[Hl[0]+(S[0]-Hl[0])*e, Hl[1]+(S[1]-Hl[1])*e]; }
+    const press=t>=T_SLAM&&t<T_BACK?Math.sin((t-T_SLAM)/(T_BACK-T_SLAM)*Math.PI):0;
+    Braco.pose(A,S,H,press,t<T_END-20&&Math.hypot(H[0]-S[0],H[1]-S[1])>8);
+    if(t>=T_SLAM&&!bateu){ bateu=true; const sk=document.createElement("i"); sk.className="shock";
+      Object.assign(sk.style,{left:(Fc[0]-Fw/2)+"px",top:(Fc[1]-Fw/2)+"px",width:Fw+"px",height:Fw+"px"}); intro.appendChild(sk); setTimeout(()=>sk.remove(),700);
+      intro.classList.add("shake","bang"); setTimeout(()=>intro.classList.remove("shake"),400); }
+    if(t>=T_BACK+50&&!falou){ falou=true; say.innerHTML="E aí! 🤘 Aqui o rango é <b>pesado</b>.<br>Bora fazer o pedido?"; say.classList.add("show"); }
+    if(t>=T_END){ Lg.style.transform=""; fx.innerHTML=""; intro.classList.add("fim"); sairT=setTimeout(enter,2600); return; }
+    requestAnimationFrame(frame); };
+  requestAnimationFrame(frame); }
+if(REDUZ||sessionStorage.getItem("hotburguer_intro")) { intro.remove(); gone=true; } else { try{sessionStorage.setItem("hotburguer_intro","1")}catch(e){} abertura(); intro.onclick=enter; }
 
 /* ======================= detalhe ======================= */
 let CUR=null,SEL={},Q=1;
@@ -1162,14 +1279,16 @@ $("#addB").onclick=()=>{ if(!ABERTO) return; let item;
     item={n:meio?"Pizza meio a meio":p.n,pr:Math.max(t[1],meio?meioPr(p):0)+SEL.x.length*VALOR_ADICIONAL+porTot()+gTot(p),det}; }
   else { const s=CUR.s; if(s.fl&&(!s.fl.length||!s.fl.includes(SEL.f))) return; item={n:s.n,pr:s.pr,det:s.fl?["Sabor: "+SEL.f]:[]}; }
   const key=item.n+"|"+item.det.join("|"), ex=CART.find(l=>l.key===key); if(ex) ex.q+=Q; else CART.push({...item,key,q:Q});
-  hide(); upd(); window.kombiVai&&kombiVai(); const tt=$("#toast"); tt.classList.add("show"); setTimeout(()=>tt.classList.remove("show"),1600); const b=$("#openC"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); };
+  hide(); upd(); window.kombiVai&&kombiVai(); window.cavAdd&&cavAdd(); const tt=$("#toast"); tt.classList.add("show"); setTimeout(()=>tt.classList.remove("show"),1600); const b=$("#openC"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); };
 
 /* ======================= carrinho ======================= */
 let MODO=lsG("hotburguer2_modo")||"entrega",PAG=lsG("hotburguer2_pag")||"",EDITP=null,EDIT=false,GEO=null,PF=lsG("hotburguer2_perfil")||{};
 /* ---- 🍽️ pedido pela mesa (QR Code da mesa abre index.html?mesa=5) ---- */
-const MESA=(()=>{ const s=String(new URLSearchParams(location.search).get("mesa")||"").trim().replace(/^mesa\s*/i,""); return /^\d{1,3}$/.test(s)?String(+s):""; })();
-if(MESA) MODO="mesa"; else if(MODO==="mesa") MODO="entrega";
-function mesaBanner(){ let b=document.getElementById("mesaB"); if(MODO!=="mesa"){ if(b) b.remove(); return; }
+const MESA_QR=(()=>{ const s=String(new URLSearchParams(location.search).get("mesa")||"").trim().replace(/^mesa\s*/i,""); return /^\d{1,3}$/.test(s)?String(+s):""; })();
+/* MESA = mesa do QR Code ou a que o cliente digitou ao escolher "Estou na mesa"; MESAS_OK = mesas cadastradas no painel */
+let MESA=MESA_QR, MESAS_OK=null;
+if(MESA) MODO="mesa"; else if(MODO!=="entrega"&&MODO!=="retirada") MODO="entrega";
+function mesaBanner(){ let b=document.getElementById("mesaB"); if(MODO!=="mesa"||!MESA_QR){ if(b) b.remove(); return; }
   if(!b){ b=document.createElement("div"); b.id="mesaB"; b.className="notice"; b.style.marginTop="12px"; const a=document.getElementById("aviso"); a.parentNode.insertBefore(b,a); }
   b.innerHTML=`🍽️ <b>Você está na Mesa ${esc(MESA)}</b>. Faça o pedido por aqui: ele vai direto para a cozinha.`;
   const q=document.getElementById("mesaQ"); if(q){ const tx=q.querySelector("div:last-child"); if(tx) tx.innerHTML=`<b>Você está na Mesa ${esc(MESA)} 🍽️</b><small>Escolha os lanches aqui mesmo: o pedido cai direto na cozinha e você acompanha o preparo. Sem esperar o garçom.</small>`; b.style.display="none"; } }
@@ -1204,7 +1323,8 @@ function drawLoc(){ $$("[data-tipo]").forEach(b=>b.classList.toggle("on",b.datas
   $("#conds").innerHTML=nomes(LOCAIS.find(G=>G.c)||{l:[]}).map(n=>`<button type="button" class="cond${LOC&&LOC.n===n?" on":""}" data-loc="${esc(n)}">${esc(n)} · ${txE(LOC_MAP[n].t)}</button>`).join("");
   $("#bxBA").style.display=$("#bxBA").nextElementSibling.style.display=LOC&&LOC.c?"":"none"; }
 const pfOk=()=>PF.nome&&PF.tel&&(MODO!=="entrega"||(PF.loc&&LOC_MAP[PF.loc]&&(LOC_MAP[PF.loc].c?PF.bloco&&PF.apto:PF.end)));
-function drawC(){ { const tn=$("#tNote"); if(tn) tn.style.display=(TAXA_CARTAO["Débito"]||TAXA_CARTAO["Crédito"])?"":"none"; }$$(".tdb").forEach(e=>e.textContent=String(TAXA_CARTAO["Débito"]).replace(".",",")); $$(".tcr").forEach(e=>e.textContent=String(TAXA_CARTAO["Crédito"]).replace(".",",")); $$("#modo .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===MODO)); { const mb=$("#modo").closest(".blk"); if(mb&&!EDITP) mb.style.display=MODO==="mesa"?"none":""; } $$("#pag .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===PAG));
+function drawC(){ { const tn=$("#tNote"); if(tn) tn.style.display=(TAXA_CARTAO["Débito"]||TAXA_CARTAO["Crédito"])?"":"none"; }$$(".tdb").forEach(e=>e.textContent=String(TAXA_CARTAO["Débito"]).replace(".",",")); $$(".tcr").forEach(e=>e.textContent=String(TAXA_CARTAO["Crédito"]).replace(".",",")); $$("#modo .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===MODO)); { const mb=$("#modo").closest(".blk"); if(mb&&!EDITP) mb.style.display=MODO==="mesa"&&MESA_QR?"none":""; }
+  $("#mesaF").hidden=!(MODO==="mesa"&&!MESA_QR); $("#balN").hidden=MODO!=="balcao"; { const lt=document.querySelector('label[for="pTel"]'); if(lt) lt.textContent=MODO==="mesa"||MODO==="balcao"?"WhatsApp (opcional)":"WhatsApp"; } $$("#pag .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===PAG));
   $("#trB").hidden=PAG!=="Dinheiro"; { const pn=$("#pixN"); if(pn) pn.hidden=PAG!=="Pix"; } const r=pfOk()&&!EDIT; $("#pfF").style.display=r?"none":""; $("#endB").style.display=MODO==="entrega"?"":"none";
   $("#geoB").style.display=$("#geoI").style.display=$("#rotaN").style.display=MODO==="entrega"?"":"none"; $("#pfT").textContent=MODO==="entrega"?"Dados para entrega":"Seus dados";
   $("#pfR").innerHTML=r?`<div class="card">Olá, <b>${esc(PF.nome)}</b>! 👋<br>📱 ${esc(PF.tel)}${MODO==="entrega"&&LOC?`<br>📍 ${esc(nomeLoc(LOC))}${LOC.c?` · Bloco ${esc(PF.bloco)} · Apto ${esc(PF.apto)}`:` — ${esc(PF.end)}`}${PF.ref?`<br>Ref.: ${esc(PF.ref)}`:""}<br>🛵 Taxa de entrega: <b>${txE(LOC.t)}</b>`:""}</div><button class="lnk" id="edit">Alterar meus dados</button>`:"";
@@ -1215,13 +1335,17 @@ $("#geoB").onclick=()=>{ if(!navigator.geolocation){ $("#geoI").textContent="Seu
 const er=el=>{ el.classList.remove("err"); void el.offsetWidth; el.classList.add("err"); el.focus?.(); };
 $("#send").onclick=()=>{ if(EDITP) return salvaEdicao(); if(!CART.length||!ABERTO) return; const r=$("#pfF").style.display==="none";
   const p=r?{...PF}:{nome:$("#pNome").value.trim(),tel:$("#pTel").value.trim(),end:$("#pEnd").value.trim(),ref:$("#pRef").value.trim(),bloco:$("#pBloco").value.trim(),apto:$("#pApto").value.trim(),loc:LOC?LOC.n:""};
-  if(!r){ if(!p.nome) return er($("#pNome")); if(MODO!=="mesa"&&p.tel.replace(/\D/g,"").length<10) return er($("#pTel"));
+  if(MODO==="mesa"&&!MESA_QR){ const v=$("#pMesa").value.replace(/\D/g,""), mf=$("#pMesa");
+    if(!v){ mf.scrollIntoView({behavior:"smooth",block:"center"}); return er(mf); }
+    if(MESAS_OK&&MESAS_OK.length&&!MESAS_OK.includes(String(+v))){ aviso(`⚠️ A mesa ${+v} não está cadastrada. Confira o número na mesa.`); return er(mf); }
+    MESA=String(+v); }
+  if(!r){ if(!p.nome) return er($("#pNome")); if(MODO!=="mesa"&&MODO!=="balcao"&&p.tel.replace(/\D/g,"").length<10) return er($("#pTel"));
     if(MODO==="entrega"){ if(!TIPO){ $("#tipos").scrollIntoView({behavior:"smooth",block:"center"}); return er($("#tipos")); }
       if(!LOC){ const z=TIPO==="cond"?$("#conds"):$("#pBai"); z.scrollIntoView({behavior:"smooth",block:"center"}); return er(z); }
       if(LOC.c){ if(!p.bloco) return er($("#pBloco")); if(!p.apto) return er($("#pApto")); } else if(!p.end) return er($("#pEnd")); } }
   if(!PAG){ $$("#pag .ck").forEach(er); return; }
-  if(!r&&$("#pSv").checked){ PF={...PF,...p}; lsS("hotburguer2_perfil",PF); } if(MODO!=="mesa") lsS("hotburguer2_modo",MODO); lsS("hotburguer2_pag",PAG);
-  let m=`🌭 *PEDIDO — HOT BURGUER*\n${MODO==="entrega"?"🛵 Entrega":MODO==="mesa"?"🍽️ Mesa "+MESA:"🏠 Retirada no local"}\n\n`+CART.map(l=>`• ${l.q}x *${l.n}*${l.det.length?"\n   "+l.det.join("\n   "):""}\n   ${brl(l.pr*l.q)}`).join("\n");
+  if(!r&&$("#pSv").checked){ PF={...PF,...p}; lsS("hotburguer2_perfil",PF); } if(MODO==="entrega"||MODO==="retirada") lsS("hotburguer2_modo",MODO); lsS("hotburguer2_pag",PAG);
+  let m=`🌭 *PEDIDO — HOT BURGUER*\n${MODO==="entrega"?"🛵 Entrega":MODO==="mesa"?"🍽️ Mesa "+MESA:MODO==="balcao"?"🏪 No balcão":"🏠 Retirada no local"}\n\n`+CART.map(l=>`• ${l.q}x *${l.n}*${l.det.length?"\n   "+l.det.join("\n   "):""}\n   ${brl(l.pr*l.q)}`).join("\n");
   m+=`\n\nSubtotal: ${brl(sub())}${pctC()?`\nTaxa do cartão (${PAG.toLowerCase()} ${pctC()}%): ${brl(taxaC())}`:""}${MODO==="entrega"?`\nTaxa de entrega (${nomeLoc(LOC)}): ${txE(LOC.t)}`:""}\n*Total: ${brl(sub()+taxaC()+taxaE())}*\n\n👤 ${p.nome}\n📱 ${p.tel}`;
   if(MODO==="entrega"){ m+=LOC.c?`\n🏢 *${nomeLoc(LOC)}*\n   Bloco ${p.bloco} · Apto ${p.apto}`:`\n📍 ${p.end} — *${LOC.n}*`; if(p.ref) m+=`\n   Ref.: ${p.ref}`; if(GEO) m+=`\n🗺️ Localização: https://maps.google.com/?q=${GEO.lat},${GEO.lng}`; }
   m+=`\n💳 Pagamento: ${PAG==="Débito"||PAG==="Crédito"?"Cartão de "+PAG.toLowerCase():PAG}`; const t=$("#troco").value.trim(); if(PAG==="Dinheiro"&&t) m+=` (troco para R$ ${t})`; const o=$("#obs").value.trim(); if(o) m+=`\n📝 Obs.: ${o}`;
@@ -1229,7 +1353,9 @@ $("#send").onclick=()=>{ if(EDITP) return salvaEdicao(); if(!CART.length||!ABERT
 /* ======================= pedido online (painel) ======================= */
 let ENVIANDO=false;
 function aviso(t){ const tt=$("#toast"), o=tt.textContent; tt.textContent=t; tt.classList.add("show"); clearTimeout(tt._t); tt._t=setTimeout(()=>{ tt.classList.remove("show"); setTimeout(()=>tt.textContent=o,400); },2600); }
-async function enviaOnline(p,m){ if(ENVIANDO) return; const b=$("#send"), agora=Date.now(), tr=$("#troco").value.trim(), ob=$("#obs").value.trim();
+async function enviaOnline(p,m){ if(ENVIANDO) return; const b=$("#send"), agora=Date.now(), tr=$("#troco").value.trim(), ob0=$("#obs").value.trim();
+  /* balcão e retirada chegam no painel como "Balcão"; o pedido de quem está no balcão vai marcado na observação */
+  const ob=MODO==="balcao"?"🏪 CLIENTE AGUARDANDO NO BALCÃO"+(ob0?" · "+ob0:""):ob0;
   const pagTxt=(PAG==="Débito"||PAG==="Crédito"?"Cartão de "+PAG.toLowerCase():PAG)+(pctC()?` (+${pctC()}% maquininha = ${brl(taxaC())})`:"");
   const end=MODO==="entrega"?{rua:LOC.c?`Bloco ${p.bloco} · Apto ${p.apto}`:p.end, num:"", bairro:nomeLoc(LOC), comp:LOC.c?"Deixar a portaria liberada":"", ref:p.ref||"", loc:GEO?`https://maps.google.com/?q=${GEO.lat},${GEO.lng}`:""}:null;
   const ped={ loja:LOJA_ID, num:novoNumero(), dia:hojeISO(), criado:agora, status:"recebido", hist:{recebido:agora},
@@ -1239,12 +1365,13 @@ async function enviaOnline(p,m){ if(ENVIANDO) return; const b=$("#send"), agora=
   const zap=n=>`https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(msgZap(p,n,tr,ob))}`, uOk=zap(ped.num), uSo=zap("");
   ENVIANDO=true; b.disabled=true; b.innerHTML='<span class="sp"></span>Enviando…'; $("#sErr").style.display="none";
   try{ const id=await Promise.race([DB.criar(ped),new Promise((_,r)=>setTimeout(()=>r(new Error("tempo")),15000))]);
-    lsS("hotburguer_abrir",id); window.kombiVai&&kombiVai(); CART=[]; $("#obs").value=""; $("#troco").value=""; ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; upd(); hide(); acompanhar(id,ped.num,true);
+    lsS("hotburguer_abrir",id); window.kombiVai&&kombiVai(); window.cavEnviou&&cavEnviou(); CART=[]; $("#obs").value=""; $("#troco").value=""; ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; upd(); hide(); acompanhar(id,ped.num,true);
     if(MODO==="mesa") aviso("✅ Pedido enviado para a cozinha!");
+    else if(MODO==="balcao") aviso("✅ Pedido na cozinha! Aguarde no balcão");
     else { aviso("✅ Pedido registrado! Abrindo o WhatsApp…"); setTimeout(()=>{ location.href=uOk; },1200); } }
   catch(e){ ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; location.href=uSo; } }
 function msgZap(p,n,tr,ob){ const L=[], br=x=>brl(x).replace(/ /g," "), linha="━━━━━━━━━━━━━━━";
-  L.push(`🌭 *HOT BURGUER — ${n?"PEDIDO #"+n:"NOVO PEDIDO"}*`,linha,MODO==="entrega"?"🛵 *ENTREGA*":MODO==="mesa"?"🍽️ *MESA "+MESA+"*":"🏠 *RETIRADA NO LOCAL*","");
+  L.push(`🌭 *HOT BURGUER — ${n?"PEDIDO #"+n:"NOVO PEDIDO"}*`,linha,MODO==="entrega"?"🛵 *ENTREGA*":MODO==="mesa"?"🍽️ *MESA "+MESA+"*":MODO==="balcao"?"🏪 *NO BALCÃO*":"🏠 *RETIRADA NO LOCAL*","");
   L.push(`👤 *Cliente:* ${p.nome}`,`📱 *WhatsApp:* ${p.tel}`,"","🍽️ *ITENS DO PEDIDO*");
   CART.forEach(l=>{ L.push(`*${l.q}x ${l.n}* — ${br(l.pr*l.q)}`); l.det.forEach(d=>L.push(`   ▸ ${d}`)); });
   L.push("","💰 *VALORES*",`Subtotal: ${br(sub())}`); if(MODO==="entrega") L.push(`Entrega (${nomeLoc(LOC)}): ${LOC.t?br(LOC.t):"a combinar"}`);
@@ -1263,7 +1390,7 @@ const hmT=t=>t?new Date(t).toLocaleTimeString("pt-BR",{timeZone:"America/Manaus"
 const ativo=x=>!!x&&x.status!=="entregue"&&x.status!=="cancelado";
 const podeEditar=x=>!!x&&(x.status==="recebido"||x.status==="preparo");
 const labS=(x,k)=>k==="pronto"?(x.modo==="balcao"?"Pronto para retirar":"Pedido pronto"):k==="entregue"?(x.modo==="balcao"?"Retirado":"Entregue"):(STATUS[k]||STATUS.recebido).t;
-const subS=(x,k)=>k==="preparo"?"A cozinha já está preparando o seu pedido.":k==="pronto"&&x.modo==="balcao"?"Pode vir buscar no Hot Burguer.":(STATUS[k]||STATUS.recebido).d;
+const subS=(x,k)=>k==="cancelado"&&x.canceladoPor==="cliente"?"Você cancelou este pedido.":k==="preparo"?"A cozinha já está preparando o seu pedido.":k==="pronto"&&x.modo==="balcao"?"Pode vir buscar no Hot Burguer.":(STATUS[k]||STATUS.recebido).d;
 function bipT(){ try{ const a=window._ac=window._ac||new (window.AudioContext||window.webkitAudioContext)(), t=a.currentTime; [880,1320].forEach((f,i)=>{ const o=a.createOscillator(),g=a.createGain(); o.frequency.value=f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.0001,t+i*.18); g.gain.exponentialRampToValueAtTime(.25,t+i*.18+.02); g.gain.exponentialRampToValueAtTime(.0001,t+i*.18+.3); o.start(t+i*.18); o.stop(t+i*.18+.32); }); }catch(e){} }
 function meusLer(){ let l=lsG(MK); if(!Array.isArray(l)) l=[]; const v=lsG("hotburguer_pedido"); if(v&&v.id&&!l.some(m=>m.id===v.id)) l.push({id:v.id,num:v.num,t:Date.now()}); lsS("hotburguer_pedido",null);
   const lim=Date.now()-36*3600e3; return l.filter(m=>m&&m.id&&(m.t||0)>lim).slice(-8); }
@@ -1272,7 +1399,8 @@ function vigia(m){ if(!TRKW[m.id]) TRKW[m.id]=DB.ouvir(m.id,x=>{ const ant=ULT[m
     if(x&&ant&&ant!==x.status){ const st=STATUS[x.status]||STATUS.recebido; aviso(`${st.i} Pedido #${x.num}: ${labS(x,x.status)}`); try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){} bipT(); }
     if(x) ULT[m.id]=x.status; desenhaTrk(); });
   if(m.alt&&!ALTW[m.alt]) ALTW[m.alt]=DB.ouvir(m.alt,a=>{ const ant=ALTS[m.alt]&&ALTS[m.alt].status; ALTS[m.alt]=a;
-    if(a&&ant&&ant!==a.status){ if(a.status==="aplicada") aviso(`✅ Alteração do pedido #${m.num} confirmada`); else if(a.status==="recusada") aviso(`⚠️ Não deu para alterar o pedido #${m.num}`); }
+    if(a&&ant&&ant!==a.status&&!ehCanc(a)){ if(a.status==="aplicada") aviso(`✅ Alteração do pedido #${m.num} confirmada`); else if(a.status==="recusada") aviso(`⚠️ Não deu para alterar o pedido #${m.num}`); }
+    if(a&&ant&&ant!==a.status&&ehCanc(a)&&a.status==="recusada") aviso(`⚠️ Não deu para cancelar o pedido #${m.num}: já estava pronto`);
     desenhaTrk(); }); }
 function acompanhar(id,num,abrir){ let m=MEUS.find(x=>x.id===id); if(!m){ m={id,num,t:Date.now()}; MEUS.push(m); MEUS=MEUS.slice(-8); meusSalva(); }
   TRKSEL=id; vigia(m); desenhaTrk(); if(abrir) show("#trk"); }
@@ -1291,17 +1419,19 @@ function desenhaTrk(){ const bt=$("#trkBtn"), lst=MEUS.slice().reverse().filter(
   $("#trkB").innerHTML=`${tabs}<div class="trkh ${x.status}"><span class="ic">${st.i}</span><div><b>${labS(x,x.status)}</b><small>${subS(x,x.status)}</small></div></div>
    ${x.status==="cancelado"?"":`<ol class="steps">${et.map((k,i)=>`<li class="${i<at2?"done":i===at2?"cur":""}"><span class="b">${i<at2?"✓":STATUS[k].i}</span><span class="tx"><b>${labS(x,k)}</b><small>${x.hist&&x.hist[k]?hmT(x.hist[k]):i===at2+1&&!fim?"aguardando…":""}</small></span></li>`).join("")}</ol>`}
    ${!fim?`<div class="tnote">⏱️ Esta tela atualiza sozinha. Pode fechar o cardápio: quando voltar pelo link, seu pedido continua aqui.</div>`:""}
-   ${pend?`<div class="notice trkal">⏳ Sua alteração foi enviada e está aguardando a cozinha confirmar.</div>`:al&&al.status==="recusada"?`<div class="notice trkal">⚠️ Não foi possível alterar: o pedido já tinha saído do preparo. Fale com a gente pelo WhatsApp.</div>`:""}
+   ${x.status==="cancelado"?"":pend?`<div class="notice trkal">⏳ ${ehCanc(al)?"Seu pedido de cancelamento foi enviado. Assim que a cozinha receber, o pedido aparece como cancelado.":"Sua alteração foi enviada e está aguardando a cozinha confirmar."}</div>`:al&&al.status==="recusada"?`<div class="notice trkal">⚠️ ${ehCanc(al)?"Não deu para cancelar: o pedido já estava pronto.":"Não foi possível alterar: o pedido já tinha saído do preparo."} Fale com a gente pelo WhatsApp.</div>`:""}
    ${x.alterado?`<div class="tnote">✏️ Pedido alterado ${x.alterado.por==="loja"?"pelo Hot Burguer":"por você"} às ${hmT(x.alterado.em)}.</div>`:""}
    <div class="trkr"><b>Resumo</b>${x.itens.map(i=>`<div><span>${i.q}x ${esc(i.n)}${(i.det||[]).length?`<br><small style="margin:0">${i.det.map(esc).join(" · ")}</small>`:""}</span><span>${brl(i.p*i.q)}</span></div>`).join("")}
     ${x.taxa?`<div><span>Taxa de entrega</span><span>${brl(x.taxa)}</span></div>`:""}${x.taxaCartao?`<div><span>Taxa do cartão</span><span>${brl(x.taxaCartao)}</span></div>`:""}
-    <div class="t"><span>Total</span><span>${brl(x.total)}</span></div><small>💳 ${esc(x.pag)}${x.end?` · 🛵 ${esc(x.end.bairro)}`:x.modo==="mesa"?" · 🍽️ Mesa "+esc(x.mesa||""):" · 🏠 Retirada"}</small></div>
-   ${podeEditar(x)&&!pend?`<button class="trkz ed" data-tedit="${x.id||TRKSEL}">✏️ Editar este pedido</button><small class="edh">Dá para acrescentar ou retirar itens enquanto o pedido está ${x.status==="recebido"?"aguardando a cozinha":"em preparo"}.</small>`:""}
+    <div class="t"><span>Total</span><span>${brl(x.total)}</span></div><small>💳 ${esc(x.pag)}${x.end?` · 🛵 ${esc(x.end.bairro)}`:x.modo==="mesa"?" · 🍽️ Mesa "+esc(x.mesa||""):/BALCÃO/.test(x.obs||"")?" · 🏪 Balcão":" · 🏠 Retirada"}</small></div>
+   ${podeEditar(x)&&!pend?`<button class="trkz ed" data-tedit="${x.id||TRKSEL}">✏️ Editar este pedido</button><small class="edh">Dá para acrescentar ou retirar itens enquanto o pedido está ${x.status==="recebido"?"aguardando a cozinha":"em preparo"}.</small>
+     <button class="trkz canc" data-tcanc="${x.id||TRKSEL}">❌ Cancelar pedido</button><small class="edh">Dá para cancelar até o pedido ficar pronto.</small>`:""}
    <a class="trkz" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(`Olá! Sobre o meu pedido #${x.num} (${x.cliente.nome}).${/^Pix/.test(x.pag||"")?" Segue o comprovante do Pix.":""}`)}">💬 ${/^Pix/.test(x.pag||"")?"Enviar comprovante do Pix no WhatsApp":"Falar com o Hot Burguer no WhatsApp"}</a>
    <button class="trkz nv" id="trkNovo">🛒 Fazer outro pedido</button>
    ${fim?`<button class="trkrm" data-trem="${TRKSEL}">Tirar este pedido da lista</button>`:""}`; }
 $("#trkBtn").onclick=()=>{ const at=MEUS.slice().reverse().find(m=>ativo(TRKS[m.id])); if(at) TRKSEL=at.id; desenhaTrk(); show("#trk"); };
-document.addEventListener("click",e=>{ const t=e.target.closest("[data-tsel],[data-tedit],[data-trem],#trkNovo"); if(!t) return;
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-tsel],[data-tedit],[data-tcanc],[data-trem],#trkNovo"); if(!t) return;
+  if(t.dataset.tcanc){ cancelaPedido(t.dataset.tcanc,t); return; }
   if(t.id==="trkNovo"){ hide(); document.getElementById("s-esp")?.scrollIntoView({behavior:"smooth"}); return; }
   if(t.dataset.tsel){ TRKSEL=t.dataset.tsel; desenhaTrk(); $("#trk").scrollTop=0; return; }
   if(t.dataset.tedit){ iniciaEdicao(t.dataset.tedit); return; }
@@ -1336,6 +1466,19 @@ async function salvaEdicao(){ if(ENVIANDO||!EDITP) return; const E=EDITP, x=E.x,
     ENVIANDO=false; b.disabled=false; fimEdicao(); TRKSEL=E.id; desenhaTrk(); show("#trk"); lsS("hotburguer_abrir",E.id);
     aviso("✏️ Alteração enviada! Abrindo o WhatsApp…"); setTimeout(()=>{ location.href=wa(msg); },1200); }
   catch(e){ ENVIANDO=false; b.disabled=false; fimEdicao(); hide(); location.href=wa(msg+"\n⚠️ Alteração enviada só pelo WhatsApp (o sistema estava sem conexão)."); } }
+/* ---- ❌ o cliente cancela o pedido (até "em preparo"). Vai como um pedido de alteração marcado; o painel aplica sozinho ---- */
+const CANC_CLI="❌ CLIENTE CANCELOU O PEDIDO", ehCanc=a=>!!a&&a.obs===CANC_CLI;
+async function cancelaPedido(id,bt){ const x=TRKS[id], m=MEUS.find(y=>y.id===id); if(!x||!m) return;
+  if(!podeEditar(x)){ aviso("⚠️ O pedido já ficou pronto e não pode mais ser cancelado"); desenhaTrk(); return; }
+  if(!confirm(`Cancelar o pedido #${x.num}?`)) return;
+  const agora=Date.now(), alt={ loja:LOJA_ID, tipo:"alteracao", alteraDe:id, num:x.num, dia:hojeISO(), criado:agora, status:"recebido", hist:{recebido:agora},
+    cliente:x.cliente, modo:x.modo, mesa:x.mesa||"", end:x.end||null, itens:x.itens, subtotal:x.subtotal, taxa:x.taxa||0, taxaCartao:x.taxaCartao||0, total:x.total, pag:x.pag||"", troco:x.troco||"", obs:CANC_CLI };
+  const msg=`❌ *CANCELAMENTO — HOT BURGUER*\nQuero cancelar o pedido *#${x.num}* (${x.cliente.nome}).`, wa=`https://api.whatsapp.com/send?phone=${CONFIG.whatsapp}&text=${encodeURIComponent(msg)}`, zapOk=x.modo==="entrega"||(x.modo==="balcao"&&!/BALCÃO/.test(x.obs||""));
+  if(bt){ bt.disabled=true; bt.textContent="Cancelando…"; }
+  try{ const aid=await Promise.race([DB.criar(alt),new Promise((_,r)=>setTimeout(()=>r(new Error("tempo")),15000))]);
+    m.alt=aid; meusSalva(); vigia(m); desenhaTrk(); window.cavFala&&cavFala("Poxa… cancelado! 💀 Volta logo, roqueiro.");
+    if(zapOk){ aviso("❌ Cancelamento enviado! Avisando no WhatsApp…"); setTimeout(()=>{ location.href=wa; },1200); } else aviso("❌ Cancelamento enviado para a cozinha"); }
+  catch(e){ if(bt){ bt.disabled=false; bt.textContent="❌ Cancelar pedido"; } aviso("⚠️ Sem conexão. Avise pelo WhatsApp."); location.href=wa; } }
 MEUS=meusLer(); meusSalva(); MEUS.forEach(vigia);
 (()=>{ const ab=lsG("hotburguer_abrir"); lsS("hotburguer_abrir",null); if(ab&&MEUS.some(m=>m.id===ab)){ TRKSEL=ab; show("#trk"); } desenhaTrk(); })();
 /* ---- aberto/fechado e itens esgotados (controlados pelo painel) ---- */
@@ -1364,7 +1507,7 @@ function aplicaMenu(m){ if(!m||typeof m!=="object") return; const A=Array.isArra
 if(!/[?&]base=1/.test(location.search)){
   EDICOES.ouvirCardapio(m=>{ try{ aplicaMenu(m); }catch(e){ console.warn(e); } });
   EDICOES.ouvirFotos(f=>{ FOTOS=f||{}; try{ renderAll(); }catch(e){} });
-  EDICOES.ouvirMesas(l=>{ if(!MESA) return; const ok=!l||l.includes(MESA), era=MODO==="mesa";
+  EDICOES.ouvirMesas(l=>{ MESAS_OK=Array.isArray(l)?l.map(String):null; if(!MESA_QR) return; const ok=!l||l.includes(MESA_QR), era=MODO==="mesa";
     if(!ok&&era){ MODO=lsG("hotburguer2_modo")||"entrega"; if(MODO==="mesa") MODO="entrega"; } else if(ok&&!era) MODO="mesa";
     mesaBanner(); if($("#cart").classList.contains("show")) drawC(); else upd(); });
 }
@@ -1391,10 +1534,49 @@ $("#pag").onclick=e=>{ const b=e.target.closest(".ck"); if(b){ PAG=b.dataset.v; 
     for(let k=0;k<6;k++){ const s=document.createElement("i"), a=k/6*6.283+Math.random()*.6, d=22+Math.random()*22; s.className="tStar"; s.textContent="★";
       s.style.left=x+"px"; s.style.top=y+"px"; s.style.setProperty("--c",CORES[k%CORES.length]); s.style.setProperty("--x",(Math.cos(a)*d).toFixed(0)+"px"); s.style.setProperty("--y",(Math.sin(a)*d).toFixed(0)+"px");
       document.body.appendChild(s); setTimeout(()=>s.remove(),750); } }
-  document.addEventListener("pointerdown",e=>{ if(e.button>0||!e.isPrimary) return; if(document.getElementById("intro")) return; estrelas(e.clientX,e.clientY);
+  document.addEventListener("pointerdown",e=>{ if(e.button>0||!e.isPrimary) return; if(document.getElementById("intro")) return; if(!document.getElementById("cav")) estrelas(e.clientX,e.clientY);
     const c=e.target.closest(".dish,.cb,.mcard,.big"); if(c){ c.classList.remove("tapd"); void c.offsetWidth; c.classList.add("tapd"); setTimeout(()=>c.classList.remove("tapd"),500); } },{capture:true,passive:true});
   const kb=document.getElementById("kombi");
   window.kombiVai=()=>{ if(!kb) return; kb.style.bottom=(document.body.classList.contains("temcart")?84:18)+"px"; kb.classList.remove("go"); void kb.offsetWidth; kb.classList.add("go"); };
+})();
+
+/* ======================= a caveira do canto: estica o braço até onde o cliente toca e vai comentando o pedido ======================= */
+(()=>{ const cav=$("#cav"), say=$("#cavSay"), fx=$("#armFx"); if(!cav) return;
+  const A=Braco.monta(fx,1); fx.style.display="none";
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  let falaT, ultima=0;
+  const fala=(t,ms)=>{ say.innerHTML=t; say.classList.add("show"); ultima=Date.now(); clearTimeout(falaT); falaT=setTimeout(()=>say.classList.remove("show"),ms||2800); };
+  const mexe=c=>{ cav.classList.remove(c); void cav.offsetWidth; cav.classList.add(c); setTimeout(()=>cav.classList.remove(c),1000); };
+  function burst(x,y){ const r=document.createElement("i"); r.className="tapRing"; r.style.left=x+"px"; r.style.top=y+"px"; document.body.appendChild(r); setTimeout(()=>r.remove(),600);
+    for(let k=0;k<7;k++){ const s=document.createElement("i"), a=k/7*6.283+Math.random()*.5, d=18+Math.random()*18; s.className="tapSpk"; s.style.left=x+"px"; s.style.top=y+"px";
+      s.style.setProperty("--x",(Math.cos(a)*d).toFixed(0)+"px"); s.style.setProperty("--y",(Math.sin(a)*d).toFixed(0)+"px"); document.body.appendChild(s); setTimeout(()=>s.remove(),550); } }
+  let raf=0, run=0;
+  function toca(x,y){
+    if(document.body.classList.contains("sheetOn")){ burst(x,y); return; }
+    const r=cav.getBoundingClientRect(), S=[r.left+r.width*.86, r.top+r.height*.82], dx=x-S[0], dy=y-S[1], len=Math.hypot(dx,dy);
+    if(len<30){ burst(x,y); return; }
+    const ux=dx/len, uy=dy/len, id=++run;
+    cav.style.setProperty("--lean",(Math.max(-1,Math.min(1,ux))*6).toFixed(1)+"deg"); cav.classList.add("hop"); fx.style.display="";
+    const OUT=240, HOLD=170, BACK=260, t0=performance.now(); let tocou=false; cancelAnimationFrame(raf);
+    const frame=now=>{ if(id!==run) return; const t=now-t0; let e;
+      if(t<OUT) e=eOut(t/OUT); else if(t<OUT+HOLD) e=1; else if(t<OUT+HOLD+BACK) e=1-eIn((t-OUT-HOLD)/BACK); else { fx.style.display="none"; cav.classList.remove("hop"); return; }
+      const press=t>=OUT&&t<OUT+HOLD?Math.sin((t-OUT)/HOLD*Math.PI):0;
+      if(t>=OUT&&!tocou){ tocou=true; burst(x,y); }
+      Braco.pose(A,S,[S[0]+dx*e-ux*press*3, S[1]+dy*e-uy*press*3],press,e>.04);
+      raf=requestAnimationFrame(frame); };
+    raf=requestAnimationFrame(frame); }
+  document.addEventListener("pointerdown",e=>{ if(e.button>0||!e.isPrimary) return; if(document.getElementById("intro")) return;
+    if(e.target.closest("#cav")){ mexe("headbang");
+      fala(pick(["Aqui o rango é <b>pesado</b>! 🤘","Eu não tenho estômago… mas você tem! 💀","O <b>Dog Tudo</b> é o monstro da casa 🔥","Hot dog e rock'n'roll: combinação perfeita 🎸","Toca no lanche que eu te mostro 👆"])); return; }
+    toca(e.clientX,e.clientY); },{capture:true,passive:true});
+  /* falas do pedido */
+  const SEC={casa:"Esse aí é só pros <b>fortes</b> 💀",hot:"Os clássicos, desde 2016 🌭",carne:"Isca de carne no capricho 🥩",frango:"Frango também é pesado aqui 🤘",bighot:"<b>Duas salsichas!</b> Isso é heavy metal 🎸",beb:"Pra apagar o fogo 🔥🥤"}, visto={};
+  window.cavSec=id=>{ const k=id.replace("s-",""); if(visto[k]||!SEC[k]||document.getElementById("intro")||document.body.classList.contains("sheetOn")||Date.now()-ultima<5000) return; visto[k]=1; fala(SEC[k],2600); };
+  window.cavFala=t=>fala(t,3400);
+  window.cavAdd=()=>{ mexe("headbang"); fala(pick(["Isso é que é escolha! 🤘","Pesadíssimo! 🔥","Vai sair caprichado! 💀","Boa! Esse é do rock 🎸","Tá montando um banquete, hein! 🤘"])); };
+  window.cavEnviou=()=>{ setTimeout(()=>{ mexe("headbang"); fala("Pedido na chapa! 🔥🤘 Já já tá aí.",3600); },400); };
+  const oi=()=>setTimeout(()=>{ cav.classList.add("on"); setTimeout(()=>fala("Fala, roqueiro! 🤘 Toca no que quiser que eu te mostro.",3600),450); },300);
+  if(document.getElementById("intro")){ const ob=new MutationObserver(()=>{ if(!document.getElementById("intro")){ ob.disconnect(); oi(); } }); ob.observe(document.body,{childList:true}); } else oi();
 })();
 </script>
 </body>

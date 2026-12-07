@@ -362,6 +362,8 @@ body.alerta .mn .top{animation:topV4 1.2s ease-in-out infinite}@keyframes topV4{
 .tabs{padding:0 22px 10px}.tabs button,body.claro .tabs button{background:var(--cbg);border-color:var(--ln2)}
 .fins{padding:0 22px 40px}.fins details,body.claro .fins details{background:var(--cbg);border-color:var(--ln2)}
 .fl{border-color:var(--ln2)}
+.flx{margin-left:8px;padding:3px 9px;border-radius:8px;border:1px solid rgba(239,68,68,.45);background:transparent;color:#ef4444;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.fl small{opacity:.7}
 /* lista (tabela como no modelo) */
 .lst{display:none;padding:4px 22px 24px}
 body.vLista .cols,body.vLista .tabs{display:none!important}body.vLista .lst{display:block}
@@ -741,7 +743,7 @@ function iniciar(){ $("#login").style.display="none"; $("#app").style.display="b
   OFF&&OFF(); OFF=DB.ouvirHoje(lista=>{ lista.forEach(p=>{ if(p.alteraDe&&!p.alteracaoDe) p.alteracaoDe=p.alteraDe; }); ALTS=lista.filter(p=>p.alteracaoDe); lista=lista.filter(p=>!p.alteracaoDe); const antes=new Set(PED.map(p=>p.id)); PED=lista.sort((a,b)=>a.criado-b.criado);
     if(PRIMEIRA){ PRIMEIRA=false; lista.forEach(p=>IMPRESSOS.add(p.id)); } else if(AUTO){ lista.filter(p=>p.status==="recebido"&&!IMPRESSOS.has(p.id)).forEach(filaImprime); }
     PED.filter(p=>!antes.has(p.id)&&p.status==="recebido"&&antes.size).forEach(p=>{ if(document.hidden&&"Notification" in window&&Notification.permission==="granted") try{ new Notification(`Novo pedido #${p.num}`,{body:`${p.cliente.nome} · ${R(p.total)}`,icon:undefined}); }catch(e){} });
-    desenha(); alarmeChk(); }, ()=>semPermissao()); }
+    desenha(); alarmeChk(); cancelsCliente(); }, ()=>semPermissao()); }
 const ERRO=e=>e&&e.code==="permission-denied"?"Esta conta não tem permissão no painel do "+NOME_LOJA+". Saia e entre com o e-mail da loja.":"Não foi possível concluir. Verifique a internet e tente de novo.";
 async function semPermissao(){ const em=(firebase.auth&&FBAPP.auth().currentUser&&FBAPP.auth().currentUser.email)||"esta conta"; try{ await DB.sair(); }catch(e){}
   $("#app").style.display="none"; $("#itens").style.display="none"; $("#toque").classList.remove("on"); $("#login").style.display=""; $("#lEmail").value="hotburger@gmail.com"; $("#lSenha").value="";
@@ -771,12 +773,12 @@ function card(p){ const nx=p.status==="pronto"&&p.modo!=="entrega"?[["entregue",
     ${p.end?`<div class="ad">📍 ${esc(p.end.rua)}${p.end.num?", nº "+esc(p.end.num):""} — <b>${esc(p.end.bairro)}</b>${p.end.comp?" · "+esc(p.end.comp):""}${p.end.ref?"<br>Ref.: "+esc(p.end.ref):""}${p.end.loc?`<br><a target="_blank" href="${esc(p.end.loc)}">🗺️ Ver localização no mapa</a>`:""}</div>`:""}
     ${p.entregador?`<div class="mt">🛵 Motoboy: <b>${esc(p.entregador)}</b>${p.hist&&p.hist.enviado?" · enviado às "+hm(p.hist.enviado):""}</div>`:""}<div class="tt"><span>Total</span><span>${R(p.total)}</span></div>
     <div class="pg">💳 ${esc(p.pag)}${p.troco?` · troco para R$ ${esc(p.troco)}`:""}${p.taxa?` · entrega ${R(p.taxa)}`:""}</div></div>
-   <div class="ac">${nx.map(([s,t,c])=>`<button class="go ${c}" data-st="${s}" data-id="${p.id}">${t}</button>`).join("")}<button class="sm z" data-zap="${p.id}" title="Enviar para o WhatsApp do entregador">💬</button>${["recebido","preparo"].includes(p.status)?`<button class="sm" data-ed="${p.id}" title="Editar pedido">✏️</button>`:""}<button class="sm" data-calc="${p.id}" title="Dividir conta">🧮</button><button class="sm" data-pr="${p.id}" title="Imprimir">🖨️</button>${p.status==="recebido"?`<button class="sm x" data-st="cancelado" data-id="${p.id}" title="Cancelar">✕</button>`:`<span></span>`}</div></div>`; }
+   <div class="ac">${nx.map(([s,t,c])=>`<button class="go ${c}" data-st="${s}" data-id="${p.id}">${t}</button>`).join("")}<button class="sm z" data-zap="${p.id}" title="Enviar para o WhatsApp do entregador">💬</button>${["recebido","preparo"].includes(p.status)?`<button class="sm" data-ed="${p.id}" title="Editar pedido">✏️</button>`:""}<button class="sm" data-calc="${p.id}" title="Dividir conta">🧮</button><button class="sm" data-pr="${p.id}" title="Imprimir">🖨️</button><button class="sm x" data-st="cancelado" data-id="${p.id}" title="Cancelar pedido">✕</button></div></div>`; }
 function desenha(){ const CV=colsV(); if(!CV.some(c=>c[0]===ABA)) ABA=CV[0][0]; const atT=PED.filter(p=>COLS.some(c=>c[0]===p.status)), at=atT.filter(p=>CV.some(c=>c[0]===p.status)&&noCanal(p)), fin=PED.filter(p=>(p.status==="entregue"||p.status==="cancelado")&&noCanal(p)), ok=PED.filter(p=>p.status!=="cancelado");
   $("#cols").style.setProperty("--nc",CV.length); $("#cols").innerHTML=CV.map(([k,t])=>{ const l=at.filter(p=>p.status===k); return `<div class="col c-${k}${ABA===k?" on":""}"><h2>${t}<span class="n">${l.length}</span></h2>${l.map(card).join("")||`<div class="vazio">Nenhum pedido aqui</div>`}</div>`; }).join("");
   $("#tabs").innerHTML=CV.map(([k,t])=>`<button class="${ABA===k?"on":""}" data-aba="${k}">${t} (${at.filter(p=>p.status===k).length})</button>`).join("");
   $("#finS").textContent=`Finalizados hoje (${fin.length})`;
-  $("#fin").innerHTML=fin.slice().reverse().map(p=>`<div class="fl"><span>${p.status==="cancelado"?"❌":"✔"} #${esc(p.num)} · ${esc(p.cliente.nome)} · ${R(p.total)}</span><span>${hm(p.hist&&p.hist[p.status])}</span></div>`).join("")||`<div class="vazio">Nenhum ainda</div>`;
+  $("#fin").innerHTML=fin.slice().reverse().map(p=>`<div class="fl"><span>${p.status==="cancelado"?"❌":"✔"} #${esc(p.num)} · ${esc(p.cliente.nome)} · ${R(p.total)}${p.status==="cancelado"&&p.canceladoPor==="cliente"?" · <small>cancelado pelo cliente</small>":""}</span><span>${hm(p.hist&&p.hist[p.status])}${p.status==="entregue"?` <button class="flx" data-st="cancelado" data-id="${p.id}" title="Cancelar pedido">✕ Cancelar</button>`:""}</span></div>`).join("")||`<div class="vazio">Nenhum ainda</div>`;
   const fat=ok.reduce((a,p)=>a+p.total,0); $("#kQ").textContent=ok.length; $("#kV").textContent=R(fat); $("#kT").textContent=R(ok.length?fat/ok.length:0); $("#kA").textContent=atT.length;
   $("#dia").textContent=new Date().toLocaleDateString("pt-BR",{timeZone:"America/Manaus",weekday:"long",day:"2-digit",month:"long"}); window.posDesenha&&posDesenha(); }
 setInterval(()=>{ $("#clock").textContent=new Date().toLocaleTimeString("pt-BR",{timeZone:"America/Manaus",hour:"2-digit",minute:"2-digit"}); if(PED.length) desenha(); },20000);
@@ -861,8 +863,10 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("button");
   if(d.tg){ const n={...OFFP}; if(n[d.tg]) delete n[d.tg]; else n[d.tg]=true; OFFP=n; desenhaItens(); salvaOff(n); return; }
   if(d.pr){ const p=PED.find(x=>x.id===d.pr); p&&imprimir(p); return; }
   if(d.zap){ const p=PED.find(x=>x.id===d.zap); p&&enviaZap(p); return; }
-  if(d.st){ if(d.st==="cancelado"&&!confirm("Cancelar este pedido? O cliente verá o pedido como cancelado.")) return;
-    b.disabled=true; try{ await DB.status(d.id,d.st); if(d.st==="entregue"){ const p=PED.find(x=>x.id===d.id); if(p&&p.modo!=="mesa") lancaVenda({...p,status:"entregue"}); } if(d.st==="preparo"){ const p=PED.find(x=>x.id===d.id); if(p&&!p._imp){ p._imp=1; } } }catch(err){ alert(ERRO(err)); b.disabled=false; } return; }
+  if(d.st){ const p0=PED.find(x=>x.id===d.id);
+    if(d.st==="cancelado"&&!confirm(`Cancelar o pedido #${p0?p0.num:""}?${p0&&(p0.status==="entregue"||p0.mesaLib)?" A venda sai do financeiro.":""} O cliente verá o pedido como cancelado.`)) return;
+    b.disabled=true; try{ await DB.status(d.id,d.st);
+      if(d.st==="cancelado"){ DB.atualizar&&DB.atualizar(d.id,{canceladoPor:"loja"}).catch(()=>{}); if(p0&&window.EDICOES&&EDICOES.estornaReceita) EDICOES.estornaReceita(p0).then(n=>{ if(n) toastS(`💰 Venda #${p0.num} retirada do financeiro`,2600); }).catch(e=>console.warn("financeiro",e)); } if(d.st==="entregue"){ const p=PED.find(x=>x.id===d.id); if(p&&p.modo!=="mesa") lancaVenda({...p,status:"entregue"}); } if(d.st==="preparo"){ const p=PED.find(x=>x.id===d.id); if(p&&!p._imp){ p._imp=1; } } }catch(err){ alert(ERRO(err)); b.disabled=false; } return; }
   if(b.id==="bTeste"){ const n=["Ana","Bruno","Carla","Diego"][Math.floor(Math.random()*4)], t=Date.now();
     await DB.criar({loja:LOJA_ID,num:novoNumero(),dia:hojeISO(),criado:t,status:"recebido",hist:{recebido:t},cliente:{nome:n+" (teste)",tel:"(92) 99999-0000"},modo:"entrega",
       end:{rua:"Rua das Flores, 120",num:"",bairro:"Lago Azul",comp:"",ref:"Perto da escola",loc:""},itens:[{n:"Frango Frito",det:["Opção 1: Arroz, feijão e macarrão","Opcionais: Salada, Maionese"],q:2,p:20},{n:"Coca-Cola 1 L",det:[],q:1,p:10}],
@@ -989,7 +993,18 @@ $("#cPago").onclick=()=>{ const c=CALC, idx=c.u.map((x,i)=>x.sel?i:-1).filter(i=
   toastS(c.u.every(x=>x.pago)?"✅ Conta toda paga":`✅ ${R(v)} no ${fp.toLowerCase()} registrado${rec&&rec>v?` · troco ${R(rec-v)}`:""}`,2600); };
 
 /* ---- ✏️ alteração pedida pelo cliente no cardápio ---- */
-function altPend(id){ return ALTS.filter(a=>a.alteracaoDe===id&&!a.alt&&a.status==="recebido").sort((a,b)=>b.criado-a.criado)[0]; }
+function altPend(id){ return ALTS.filter(a=>a.alteracaoDe===id&&!a.alt&&a.status==="recebido"&&!ehCanc(a)).sort((a,b)=>b.criado-a.criado)[0]; }
+/* ---- ❌ cancelamento pedido pelo cliente no cardápio (vale até "em preparo"): o painel aplica sozinho ---- */
+const CANC_CLI="❌ CLIENTE CANCELOU O PEDIDO", ehCanc=a=>!!a&&a.obs===CANC_CLI, CANC_FEITO=new Set();
+async function cancelsCliente(){ for(const a of ALTS){ if(!ehCanc(a)||a.alt||a.status!=="recebido"||CANC_FEITO.has(a.id)) continue; CANC_FEITO.add(a.id);
+  const p=PED.find(x=>x.id===a.alteracaoDe), now=Date.now();
+  /* aceita se o pedido ainda não tinha ficado pronto quando o cliente pediu */
+  const ok=!!p&&(p.status==="cancelado"||!(p.hist&&p.hist.pronto&&p.hist.pronto<=a.criado));
+  try{ if(ok&&p.status!=="cancelado"){ await DB.atualizar(p.id,{status:"cancelado","hist.cancelado":now,canceladoPor:"cliente"}); if(window.EDICOES&&EDICOES.estornaReceita) EDICOES.estornaReceita(p).catch(()=>{}); }
+    await DB.atualizar(a.id,{alt:ok?"aceita":"recusada",status:ok?"aplicada":"recusada",["hist."+(ok?"aplicada":"recusada")]:now});
+    try{ toque(); }catch(e){}
+    toastS(ok?`❌ O cliente cancelou o pedido #${a.num}`:`⚠️ O cliente tentou cancelar o pedido #${a.num}, mas ele já estava pronto`,6000); }
+  catch(e){ CANC_FEITO.delete(a.id); console.warn("cancelamento",e); } } }
 function difItens(a,b){ const m=new Map(), k=i=>i.n+"|"+(i.det||[]).join("|"); a.forEach(i=>{ const x=m.get(k(i)); if(x) x.q-=i.q; else m.set(k(i),{i,q:-i.q}); });
   b.forEach(i=>{ const x=m.get(k(i)); if(x) x.q+=i.q; else m.set(k(i),{i,q:i.q}); });
   return [...m.values()].filter(x=>x.q).map(x=>`${x.q>0?"➕":"➖"} ${Math.abs(x.q)}x ${x.i.n}${(x.i.det||[]).length?" ("+x.i.det.join(", ")+")":""}`); }

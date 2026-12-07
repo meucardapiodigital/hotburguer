@@ -119,7 +119,24 @@ async function lancaReceita(p) {
   return n;
 }
 
-window.EDICOES = { api: API, ouvirCardapio: API.ouvirCardapio, ouvirFotos: API.ouvirFotos, ouvirMesas: API.ouvirMesas, lancaReceita };
+/* pedido cancelado depois de finalizado → tira a venda do financeiro (mesmos ids que lancaReceita gerou) */
+async function estornaReceita(p) {
+  if (!p || !p.id || (!ON && !DEMO)) return 0;
+  const proj = (typeof FIREBASE_CONFIG !== "undefined" && FIREBASE_CONFIG && FIREBASE_CONFIG.projectId) || "demo";
+  const base = `AGC/${proj}/${ID}/${p.id}`, cats = new Set(["Pix", "Dinheiro", "Cartão de crédito", "Cartão de débito", "Outros", pagCurto(p.pag)]);
+  (Array.isArray(p.pagamentos) ? p.pagamentos : []).forEach(x => cats.add(FP_NOME[x.fp] || x.fp || "Outros"));
+  const ids = [await idReceita(base)]; for (const c of cats) if (c) ids.push(await idReceita(base + "/" + c));
+  let n = 0;
+  for (const id of ids) {
+    if (!(await existeReg(id))) continue;
+    if (ON) await FIN.doc(id).delete();
+    else { dSet("fin_registros", lsG("demo_fin_registros_" + ID, []).filter(r => r.id !== id)); }
+    n++;
+  }
+  return n;
+}
+
+window.EDICOES = { api: API, ouvirCardapio: API.ouvirCardapio, ouvirFotos: API.ouvirFotos, ouvirMesas: API.ouvirMesas, lancaReceita, estornaReceita };
 
 /* =====================================================================
    PAINEL DO DONO
