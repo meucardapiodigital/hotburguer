@@ -516,6 +516,10 @@ html.hot .rlogo .k{animation:cap 5s ease-in-out infinite,glw 2.4s ease-in-out in
 /* topo */
 html.hot .addr{color:var(--ink)}
 html.hot .pill{background:var(--card);border-color:rgba(255,90,30,.35);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.pixK{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;justify-content:center}
+.pixK code{font:800 17px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;background:rgba(127,127,127,.14);border:1.5px dashed currentColor;border-radius:10px;padding:8px 12px;user-select:all;-webkit-user-select:all}
+.pixC{border:0;border-radius:999px;padding:9px 16px;font-weight:800;font-size:14px;background:#16a34a;color:#fff;cursor:pointer}
+.pixC.ok{background:#0e7a36}
 html.hot .notice{background:var(--card);border-color:rgba(255,90,30,.55);color:var(--ink)}
 html.hot .notice b{color:#ff6a3a}
 html.hot .mesaQ{background:#000;box-shadow:0 0 0 1.5px rgba(255,70,30,.6),0 10px 26px rgba(255,60,20,.18)}
@@ -714,7 +718,7 @@ body.sheetOn #cavSay{opacity:0!important}
   <div class="blk"><h4>Pagamento</h4><div class="chips" id="pag"><button class="ck" data-v="Pix">Pix</button><button class="ck" data-v="Débito">Cartão de débito</button><button class="ck" data-v="Crédito">Cartão de crédito</button><button class="ck" data-v="Dinheiro">Dinheiro</button></div>
     <div class="notice" id="tNote" style="margin-top:10px">💳 <b>Pagamento no cartão:</b> é cobrada uma pequena taxa da maquininha — <b>débito +<span class="tdb">2</span>%</b> e <b>crédito +<span class="tcr">5</span>%</b>.</div>
     <div id="trB" hidden><label class="lbl" for="troco">Troco para quanto?</label><input class="inp" id="troco" inputmode="decimal" placeholder="Ex.: 100,00"></div>
-    <div class="notice" id="pixN" hidden style="margin-top:10px">💠 <b>Pix pela InfinitePay:</b> a loja manda a chave e o QR Code no WhatsApp junto com a confirmação do pedido.</div></div>
+    <div class="notice" id="pixN" hidden style="margin-top:10px"></div></div>
   <div class="blk"><h4>Observações</h4><textarea class="inp" id="obs" rows="2" placeholder="Ex.: sem batata palha, refrigerante de guaraná bem gelado"></textarea></div>
   <div class="sum"><div><span>Subtotal</span><span id="sS"></span></div><div id="sT"><span id="sTl">Entrega</span><span id="sTv">escolha o local</span></div><div id="sF" style="display:none"><span id="sFl"></span><span id="sFv"></span></div><div class="tot"><span>Total</span><span id="sTo"></span></div></div>
   <button class="send" id="send">Enviar pedido</button><div id="sErr"></div><button class="zapF" id="zapF" type="button">💬 Enviar pelo WhatsApp</button>
@@ -974,6 +978,7 @@ document.getElementById("artDefs").innerHTML=ART.DEFS;
 /* ======================= CONFIGURAÇÃO ======================= */
 let OFF={};
 let CONFIG={ whatsapp:"5592993870986", endereco:"Av. Dublin, 234 · Planalto",
+  pix:{ ativo:true, chave:"92993870986", nome:"Hot Burguer" },   /* chave Pix: o dono troca/ativa/desativa no painel › Dados da loja */
   feriado_hoje:"NÃO",
   feriados:[]};
 let ACOMP=[{id:"op1",nome:"Opção 1",itens:"",fds:false}];
@@ -1332,9 +1337,22 @@ function drawLoc(){ $$("[data-tipo]").forEach(b=>b.classList.toggle("on",b.datas
   $("#conds").innerHTML=nomes(LOCAIS.find(G=>G.c)||{l:[]}).map(n=>`<button type="button" class="cond${LOC&&LOC.n===n?" on":""}" data-loc="${esc(n)}">${esc(n)} · ${txE(LOC_MAP[n].t)}</button>`).join("");
   $("#bxBA").style.display=$("#bxBA").nextElementSibling.style.display=LOC&&LOC.c?"":"none"; }
 const pfOk=()=>PF.nome&&PF.tel&&(MODO!=="entrega"||(PF.loc&&LOC_MAP[PF.loc]&&(LOC_MAP[PF.loc].c?PF.bloco&&PF.apto:PF.end)));
+function pixOk(){ const x=CONFIG.pix||{}; return x.ativo!==false&&!!String(x.chave||"").trim(); }
+function drawPix(){ const pn=$("#pixN"); if(!pn) return; pn.hidden=PAG!=="Pix"; if(PAG!=="Pix") return; const x=CONFIG.pix||{};
+  pn.innerHTML=pixOk()?`💠 <b>Pague com Pix${x.nome?" — "+esc(x.nome):""}</b><br><small>Toque em <b>Copiar</b> e cole no app do seu banco (Pix › Copia e cola / Chave).</small>
+    <div class="pixK"><code id="pixV">${esc(String(x.chave).trim())}</code><button type="button" class="pixC" id="pixCp">📋 Copiar chave Pix</button></div>
+    <small style="display:block;margin-top:8px">Depois é só mandar o comprovante no WhatsApp do Hot Burguer.</small>`
+   :`💠 <b>Pix:</b> a loja manda a chave no WhatsApp junto com a confirmação do pedido.`; }
+async function copiaPix(){ const v=String((CONFIG.pix||{}).chave||"").trim(), b=$("#pixCp"); if(!v) return; let ok=false;
+  try{ await navigator.clipboard.writeText(v); ok=true; }catch(e){}
+  if(!ok){ try{ const t=document.createElement("textarea"); t.value=v; t.setAttribute("readonly",""); t.style.cssText="position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t); t.select(); t.setSelectionRange(0,v.length); ok=document.execCommand("copy"); t.remove(); }catch(e){} }
+  if(!ok){ const c=$("#pixV"); if(c){ const r=document.createRange(); r.selectNodeContents(c); const s=getSelection(); s.removeAllRanges(); s.addRange(r); } }
+  if(b){ b.textContent=ok?"✅ Chave copiada!":"Selecionei a chave: copie"; b.classList.toggle("ok",ok); clearTimeout(b._t); b._t=setTimeout(()=>{ b.textContent="📋 Copiar chave Pix"; b.classList.remove("ok"); },2500); }
+  aviso(ok?"✅ Chave Pix copiada! Cole no app do banco":"Segure na chave para copiar"); }
+document.addEventListener("click",e=>{ if(e.target.closest("#pixCp")) copiaPix(); });
 function drawC(){ { const tn=$("#tNote"); if(tn) tn.style.display=(TAXA_CARTAO["Débito"]||TAXA_CARTAO["Crédito"])?"":"none"; }$$(".tdb").forEach(e=>e.textContent=String(TAXA_CARTAO["Débito"]).replace(".",",")); $$(".tcr").forEach(e=>e.textContent=String(TAXA_CARTAO["Crédito"]).replace(".",",")); $$("#modo .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===MODO)); { const mb=$("#modo").closest(".blk"); if(mb&&!EDITP) mb.style.display=MODO==="mesa"&&MESA_QR?"none":""; }
   $("#mesaF").hidden=!(MODO==="mesa"&&!MESA_QR); $("#balN").hidden=MODO!=="balcao"; { const lt=document.querySelector('label[for="pTel"]'); if(lt) lt.textContent=MODO==="mesa"||MODO==="balcao"?"WhatsApp (opcional)":"WhatsApp"; } $$("#pag .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===PAG));
-  $("#trB").hidden=PAG!=="Dinheiro"; { const pn=$("#pixN"); if(pn) pn.hidden=PAG!=="Pix"; } const r=pfOk()&&!EDIT; $("#pfF").style.display=r?"none":""; $("#endB").style.display=MODO==="entrega"?"":"none";
+  $("#trB").hidden=PAG!=="Dinheiro"; drawPix(); const r=pfOk()&&!EDIT; $("#pfF").style.display=r?"none":""; $("#endB").style.display=MODO==="entrega"?"":"none";
   $("#geoB").style.display=$("#geoI").style.display=$("#rotaN").style.display=MODO==="entrega"?"":"none"; $("#pfT").textContent=MODO==="entrega"?"Dados para entrega":"Seus dados";
   $("#pfR").innerHTML=r?`<div class="card">Olá, <b>${esc(PF.nome)}</b>! 👋<br>📱 ${esc(PF.tel)}${MODO==="entrega"&&LOC?`<br>📍 ${esc(nomeLoc(LOC))}${LOC.c?` · Bloco ${esc(PF.bloco)} · Apto ${esc(PF.apto)}`:` — ${esc(PF.end)}`}${PF.ref?`<br>Ref.: ${esc(PF.ref)}`:""}<br>🛵 Taxa de entrega: <b>${txE(LOC.t)}</b>`:""}</div><button class="lnk" id="edit">Alterar meus dados</button>`:"";
   if(!r) [["Nome","nome"],["Tel","tel"],["End","end"],["Ref","ref"],["Bloco","bloco"],["Apto","apto"]].forEach(([a,b])=>{ const el=$("#p"+a); if(!el.value) el.value=PF[b]||""; }); drawLoc(); upd(); }
@@ -1422,7 +1440,7 @@ function msgZap(p,n,tr,ob){ const L=[], br=x=>brl(x).replace(/ /g," "), linha="
   if(MODO==="entrega"){ L.push("","📍 *ENDEREÇO DE ENTREGA*"); if(LOC.c) L.push(`🏢 ${nomeLoc(LOC)}`,`Bloco ${p.bloco} · Apto ${p.apto}`,"🛎️ Portaria liberada para o entregador"); else L.push(`🏠 ${p.end}`,`Bairro: ${LOC.n}`);
     if(p.ref) L.push(`🔎 Referência: ${p.ref}`); if(GEO) L.push(`🗺️ Localização: https://maps.google.com/?q=${GEO.lat},${GEO.lng}`); }
   L.push("",`💳 *PAGAMENTO:* ${PAG==="Débito"||PAG==="Crédito"?"Cartão de "+PAG.toLowerCase():PAG}${PAG==="Dinheiro"?(tr?` — troco para R$ ${tr}`:" — sem troco"):""}`);
-  if(PAG==="Pix"&&typeof PIX!=="undefined") L.push(`💠 Chave Pix: ${PIX.chave} (${PIX.nome} · ${PIX.banco})`,"📎 Vou enviar o comprovante do Pix aqui.");
+  if(PAG==="Pix"&&pixOk()) L.push(`💠 Chave Pix: ${String(CONFIG.pix.chave).trim()}${CONFIG.pix.nome?` (${CONFIG.pix.nome})`:""}`,"📎 Vou enviar o comprovante do Pix aqui.");
   if(ob) L.push("",`📝 *Observação:* ${ob}`);
   L.push(linha,n?"✅ Pedido registrado no sistema. Acompanho o preparo pelo cardápio.":"⚠️ Pedido enviado só pelo WhatsApp (o sistema estava sem conexão).");
   return L.join("\n"); }
@@ -1534,7 +1552,7 @@ DB.ouvirOff(o=>{ OFF=o||{}; try{ if(typeof SEL!=="undefined"&&SEL){ if(SEL.a){ c
 const limpaP=p=>{ const o={...p}; ["offPlan","off","id","tipo","fdsLock","lock","tams","min"].forEach(k=>delete o[k]); return o; };
 window.MENU_BASE=JSON.parse(JSON.stringify({ pratos:PRATOS.map(limpaP), bebidas:BEBIDAS, sobremesas:SOBREMESAS, acomp:ACOMP.map(({nome,itens,fds})=>({nome,itens,fds})),
   opcionais:OPCIONAIS, adicionais:ADICIONAIS, valorAdicional:VALOR_ADICIONAL, porcoes:PORCOES, valoresPorcao:VALORES_PORCAO, locais:LOCAIS,
-  config:{ whatsapp:CONFIG.whatsapp, endereco:CONFIG.endereco, feriado_hoje:CONFIG.feriado_hoje, aviso:"", taxaDebito:TAXA_CARTAO["Débito"], taxaCredito:TAXA_CARTAO["Crédito"] } }));
+  config:{ whatsapp:CONFIG.whatsapp, endereco:CONFIG.endereco, feriado_hoje:CONFIG.feriado_hoje, aviso:"", taxaDebito:TAXA_CARTAO["Débito"], taxaCredito:TAXA_CARTAO["Crédito"], pix:CONFIG.pix } }));
 window.MENU_IMG=Object.fromEntries(PRATOS.map(p=>[p.img,ART.uri(p.img)]).filter(x=>x[1]));   /* desenhos para o painel (Editar cardápio) */
 let AVISO="";
 function aplicaMenu(m){ if(!m||typeof m!=="object") return; const A=Array.isArray;
@@ -1547,6 +1565,7 @@ function aplicaMenu(m){ if(!m||typeof m!=="object") return; const A=Array.isArra
   if(A(m.valoresPorcao)&&m.valoresPorcao.length) VALORES_PORCAO=m.valoresPorcao.map(Number).filter(v=>v>0);
   if(A(m.locais)&&m.locais.length){ LOCAIS.splice(0,LOCAIS.length,...m.locais); refazLoc(); LOC=(LOC&&LOC_MAP[LOC.n])||(PF.loc&&LOC_MAP[PF.loc])||null; if(LOC) TIPO=LOC.c?"cond":"casa"; }
   const c=m.config||{}; if(c.whatsapp) CONFIG.whatsapp=String(c.whatsapp).replace(/\D/g,""); if(c.endereco) CONFIG.endereco=c.endereco; if(c.feriado_hoje) CONFIG.feriado_hoje=c.feriado_hoje;
+  if(c.pix&&typeof c.pix==="object") CONFIG.pix={ ativo:c.pix.ativo!==false, chave:String(c.pix.chave||"").trim(), nome:String(c.pix.nome||"").trim() };
   if(c.taxaDebito>=0) TAXA_CARTAO["Débito"]=+c.taxaDebito; if(c.taxaCredito>=0) TAXA_CARTAO["Crédito"]=+c.taxaCredito; AVISO=c.aviso||"";
   renderAll(); setStatus(true,AVISO); if($("#cart").classList.contains("show")) drawC(); else upd(); }
 if(!/[?&]base=1/.test(location.search)){

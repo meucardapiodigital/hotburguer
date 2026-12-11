@@ -460,11 +460,14 @@ async function salvaEX() {
 /* ---------- dados da loja ---------- */
 function abreLoja() {
   if (naoPronto()) return; const c = M.config || {};
+  const px = c.pix && typeof c.pix === "object" ? c.pix : { ativo: true, chave: "92993870986", nome: "Hot Burguer" };
   abreM("🏪 Dados da loja", `
     <label for="glZap">WhatsApp que recebe os pedidos (com DDD)</label><input id="glZap" inputmode="tel" value="${esc(String(c.whatsapp || "").replace(/^55/, ""))}" placeholder="92 9 8601-4944">
     <label for="glEnd">Endereço (aparece no topo do cardápio)</label><input id="glEnd" value="${esc(c.endereco || "")}">
     <label for="glAv">Aviso no topo do cardápio <em style="font-weight:600">(opcional · ex.: Hoje tem feijoada!)</em></label><input id="glAv" value="${esc(c.aviso || "")}" maxlength="160">
     <label>Taxa da maquininha cobrada do cliente (%)</label><div class="grw l2" style="grid-template-columns:1fr 1fr"><input id="glTd" inputmode="decimal" value="${esc(R2(c.taxaDebito ?? 2))}" placeholder="Débito %"><input id="glTc" inputmode="decimal" value="${esc(R2(c.taxaCredito ?? 5))}" placeholder="Crédito %"></div><div class="gdica">Primeiro débito, depois crédito. Use 0 para não cobrar.</div>
+    <label>Chave Pix (aparece para o cliente copiar quando ele escolhe Pix)</label><label class="gck" style="margin:6px 0 8px!important"><input type="checkbox" id="glPxOn"${px.ativo !== false ? " checked" : ""}> Mostrar a chave Pix no cardápio</label>
+    <div class="grw l2" style="grid-template-columns:1fr 1fr"><input id="glPx" value="${esc(px.chave || "")}" placeholder="Chave Pix (telefone, CPF, CNPJ, e-mail…)"><input id="glPxN" value="${esc(px.nome || "")}" placeholder="Nome do recebedor (ex.: Hot Burguer)"></div><div class="gdica">Desmarcado: o cliente vê só o aviso de que a chave vai pelo WhatsApp. Telefone: pode digitar só o DDD + número (ex.: 92993870986).</div>
     <label for="glFds">Cardápio de fim de semana</label><select id="glFds">${[["AUTO", "Automático: sábado, domingo e feriados"], ["SIM", "Liberar hoje (ex.: feriado que não está na lista)"], ["NÃO", "Não liberar hoje"]].map(([v, t]) => `<option value="${v}"${String(c.feriado_hoje || "AUTO").toUpperCase() === v ? " selected" : ""}>${t}</option>`).join("")}</select>
     <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="glSalva">💾 Salvar dados da loja</button></div>`);
 }
@@ -474,7 +477,9 @@ async function salvaLoja() {
   if (!/^55\d{10,11}$/.test(z)) return err("Confira o WhatsApp: DDD + número (ex.: 92 9 8601-4944).");
   const td = num($("#glTd").value), tc = num($("#glTc").value);
   if (!(td >= 0) || !(tc >= 0) || td > 20 || tc > 20) return err("Confira as taxas da maquininha (entre 0 e 20%).");
-  const m = clone(M); m.config = { ...(m.config || {}), whatsapp: z, endereco: $("#glEnd").value.trim() || (m.config || {}).endereco || "", aviso: $("#glAv").value.trim(), taxaDebito: td, taxaCredito: tc, feriado_hoje: $("#glFds").value };
+  const pxOn = $("#glPxOn").checked, pxK = $("#glPx").value.trim(), pxN = $("#glPxN").value.trim();
+  if (pxOn && !pxK) return err("Digite a chave Pix ou desmarque “Mostrar a chave Pix”.");
+  const m = clone(M); m.config = { ...(m.config || {}), pix: { ativo: pxOn, chave: pxK, nome: pxN }, whatsapp: z, endereco: $("#glEnd").value.trim() || (m.config || {}).endereco || "", aviso: $("#glAv").value.trim(), taxaDebito: td, taxaCredito: tc, feriado_hoje: $("#glFds").value };
   if (await salvaMenu(m, "✔ Dados da loja salvos")) fechaM();
 }
 
